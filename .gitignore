@@ -1,0 +1,102 @@
+# =========================
+# Environment files
+# =========================
+.env
+.env.*
+*.env
+
+# =========================
+# Secrets & credentials
+# =========================
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+secrets.*
+credentials.*
+token.*
+tokens.*
+apikey.*
+api-key.*
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+venv/
+.venv/
+env/
+
+# =========================
+# Node.js
+# =========================
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# =========================
+# IDEs
+# =========================
+.vscode/
+.idea/
+*.iml
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Local LLM / AI outputs
+# =========================
+*.gguf
+*.bin
+*.safetensors
+
+# =========================
+# Temporary files
+# =========================
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# Archives
+# =========================
+*.zip
+*.tar
+*.gz
+*.7z
+
+# =========================
+# Agent generated content
+# =========================
+agent/outputs/
+agent/runtime/
+agent/cache/
+
+# Keep folder structure
+!agent/outputs/.gitkeep
+!agent/runtime/.gitkeep
+!agent/cache/.gitkeep

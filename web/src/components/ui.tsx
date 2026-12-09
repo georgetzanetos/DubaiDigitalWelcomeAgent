@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileText, NotebookText } from "lucide-react";
+import { ArrowRight, ChevronLeft, FileText, NotebookText } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import type { SavedDoc } from "@/lib/data";
 
@@ -104,8 +104,21 @@ export function PageHeader({
 /** Main column padding shared by every page. */
 export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`mx-auto w-full max-w-[1212px] px-4 pt-6 pb-28 sm:px-8 lg:px-[50px] lg:pt-[62px] lg:pb-16 ${className}`}>
+    <div className={`mx-auto w-full max-w-[1212px] px-4 pt-6 pb-16 sm:px-8 lg:px-[50px] lg:pt-[62px] ${className}`}>
       {children}
     </div>
+  );
+}
+
+/** "‹ Vault": back to the page this one sits under. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="-ml-1 inline-flex max-w-full items-center gap-1 text-[14px] font-semibold text-muted hover:text-ink"
+    >
+      <ChevronLeft size={18} strokeWidth={1.7} className="shrink-0" />
+      <span className="truncate">{children}</span>
+    </Link>
   );
 }

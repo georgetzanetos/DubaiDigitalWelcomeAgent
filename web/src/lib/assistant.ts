@@ -9,7 +9,11 @@ export type Reply =
   | { kind: "date"; headline: string; detail: string; docId: string }
   | { kind: "found"; headline: string; docId: string }
   | { kind: "choose"; text: string; docIds: string[] }
-  | { kind: "none"; text: string };
+  | { kind: "none"; text: string }
+  // Answers in a chat about one document.
+  | { kind: "explain"; docId: string }
+  | { kind: "steps"; docId: string }
+  | { kind: "draft"; docId: string };
 
 const STOP = new Set(
   "a an and are about any did do does for from have i in is it me my need needs of on or say said the to was what when where which who will with you your can could find show open letter letters document documents doc docs thing put saved save please tell".split(
@@ -49,14 +53,14 @@ function topic(query: string, terms: string[]): string {
   return terms.slice(-2).join(" ") || "that";
 }
 
-export function answer(query: string): Reply {
+export function answer(query: string, docs: SavedDoc[] = DOCUMENTS): Reply {
   const all = words(query);
   const terms = all.filter((w) => !STOP.has(w));
   const asksForDate = DATE_WORDS.test(query);
 
   // A general request for letters lists what's there.
   if (terms.length === 0) {
-    const letters = DOCUMENTS.filter((d) => d.kind === "Letter");
+    const letters = docs.filter((d) => d.kind === "Letter");
     if (/\bletters?\b/i.test(query) && letters.length > 1) {
       return {
         kind: "choose",
@@ -70,7 +74,7 @@ export function answer(query: string): Reply {
     };
   }
 
-  const ranked = DOCUMENTS.map((doc) => ({ doc, s: score(doc, terms) }))
+  const ranked = docs.map((doc) => ({ doc, s: score(doc, terms) }))
     .filter((r) => r.s > 0)
     .sort((a, b) => b.s - a.s);
 
@@ -104,6 +108,40 @@ export function replyFor(doc: SavedDoc, asksForDate = false): Reply {
     };
   }
   return { kind: "found", headline: doc.summary, docId: doc.id };
+}
+
+/**
+ * A question in a chat about one document. Everything comes from that document's
+ * reading; anything it can't answer says so rather than guessing.
+ */
+export function answerAbout(doc: SavedDoc, query: string): Reply {
+  const q = query.toLowerCase();
+  const kind = doc.kind.toLowerCase();
+  if (/\b(reply|respond|write|email|message|draft)\b/.test(q)) {
+    return doc.reading.draft
+      ? { kind: "draft", docId: doc.id }
+      : { kind: "none", text: `This ${kind} doesn’t ask for a reply, so there’s nothing to send.` };
+  }
+  if (/\b(fill|form|complete|edit|change|sign)\b/.test(q)) {
+    return {
+      kind: "none",
+      text: doc.reading.draft
+        ? `There’s no form in this ${kind}. What it needs from you is a reply: ask me to write one, change anything you like, then send it yourself.`
+        : `There’s no form in this ${kind}, so there’s nothing to fill in.`,
+    };
+  }
+  if (DATE_WORDS.test(query)) return replyFor(doc, true);
+  if (/\b(who|sender|sent)\b/.test(q)) {
+    return { kind: "none", text: doc.sender === "Sender not named" ? "The sender is not named." : `${doc.sender} sent it.` };
+  }
+  if (/\b(explain|mean|means|simply|simple|summary|summarise|summarize)\b|what is (it|this)/.test(q)) {
+    return { kind: "explain", docId: doc.id };
+  }
+  if (/\b(do|need|steps?|next|how|bring)\b/.test(q)) return { kind: "steps", docId: doc.id };
+  return {
+    kind: "none",
+    text: `In this test version I can only answer from what’s in the ${kind}. Try “What do I need to do?”, “By when?” or “Explain it simply”.`,
+  };
 }
 
 function listTitles(docs: SavedDoc[]): string {

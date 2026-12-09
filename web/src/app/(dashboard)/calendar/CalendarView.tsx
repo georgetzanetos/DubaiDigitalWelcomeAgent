@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AmberLink, DocTile, OutlineLink, Page, PageHeader } from "@/components/ui";
-import { EVENTS, TODAY, alsoThisWeek, eventsOn, getDoc } from "@/lib/data";
+import { TODAY, alsoThisWeek, eventsOn, getDoc } from "@/lib/data";
 import { dayMonth, eyebrowDate, longDate, monthGrid, monthName, parse } from "@/lib/dates";
+import { useTimeline } from "@/lib/timeline";
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function CalendarView({ initialDate }: { initialDate: string }) {
+  const { docs, events } = useTimeline();
   const start = parse(initialDate);
   const [view, setView] = useState({ y: start.getUTCFullYear(), m: start.getUTCMonth() });
   const [selected, setSelected] = useState(initialDate);
@@ -27,9 +29,9 @@ export function CalendarView({ initialDate }: { initialDate: string }) {
     });
 
   const cells = monthGrid(view.y, view.m);
-  const dayEvents = eventsOn(selected);
-  const thisWeek = alsoThisWeek(selected);
-  const datesWithEvents = new Set(EVENTS.map((e) => e.date));
+  const dayEvents = eventsOn(selected, events);
+  const thisWeek = alsoThisWeek(selected, events);
+  const datesWithEvents = new Set(events.map((e) => e.date));
 
   return (
     <Page>
@@ -75,7 +77,7 @@ export function CalendarView({ initialDate }: { initialDate: string }) {
                   if (!iso) return <span key={i} role="gridcell" className="h-14 sm:h-[79px]" />;
                   const isSelected = iso === selected;
                   const isToday = iso === TODAY;
-                  const count = eventsOn(iso).length;
+                  const count = eventsOn(iso, events).length;
                   return (
                     <span key={iso} role="gridcell" className="h-14 p-[3px] sm:h-[79px]">
                       <button
@@ -115,13 +117,13 @@ export function CalendarView({ initialDate }: { initialDate: string }) {
               <>
                 <h2 className="mt-5 text-[26px] leading-tight font-semibold">Nothing scheduled</h2>
                 <p className="mt-3 text-[16px] text-muted">No deadlines or appointments on this day.</p>
-                <OutlineLink href="/chat" className="mt-7">
+                <OutlineLink href="/" className="mt-7">
                   Ask Dubai Welcome
                 </OutlineLink>
               </>
             ) : (
               dayEvents.map((event, i) => {
-                const doc = getDoc(event.docId);
+                const doc = getDoc(event.docId, docs);
                 return (
                   <div key={event.id} className={i > 0 ? "mt-8 border-t border-line pt-8" : ""}>
                     <h2 className="mt-5 text-[30px] leading-[1.25] font-semibold sm:text-[34px]">{event.title}</h2>
@@ -137,7 +139,7 @@ export function CalendarView({ initialDate }: { initialDate: string }) {
                             </p>
                           </div>
                         </div>
-                        <AmberLink href={`/vault?doc=${doc.id}`} className="mt-[52px]">
+                        <AmberLink href={`/vault/${doc.id}`} className="mt-[52px]">
                           Read source {doc.kind.toLowerCase()}
                         </AmberLink>
                       </>

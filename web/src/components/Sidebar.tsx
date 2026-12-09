@@ -8,7 +8,6 @@ import {
   ChevronsUpDown,
   FolderClosed,
   Info,
-  MessagesSquare,
   Moon,
   PanelLeft,
   Plus,
@@ -78,10 +77,16 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const rail = useRail();
   const { docs } = useTimeline();
   const recent = [...docs].sort((a, b) => b.saved.localeCompare(a.saved)).slice(0, 5);
-  const chats = useChats().slice(0, 5);
+  // Every saved chat (up to 50); the list scrolls.
+  const chats = useChats();
   const [renaming, setRenaming] = useState<string | null>(null);
   const { chatId } = useConversation();
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Keep the open chat in view when the list scrolls.
+  useEffect(() => {
+    if (chatId) document.getElementById(`side-chat-${chatId}`)?.scrollIntoView({ block: "nearest" });
+  }, [chatId, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -93,7 +98,6 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   }, [open, onClose]);
 
   const nav = [
-    { href: "/chats", text: "Chats", icon: MessagesSquare },
     { href: "/calendar", text: "Calendar", icon: Calendar },
     { href: "/vault", text: "Vault", icon: FolderClosed },
   ];
@@ -172,11 +176,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           })}
         </nav>
 
-        <div className="mt-7 min-h-0 flex-1 overflow-y-auto px-3 pb-3 lg:rail:hidden">
+        <div className="mt-7 flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3 [scrollbar-color:var(--color-side-edge)_transparent] [scrollbar-width:thin] lg:rail:hidden">
           {chats.length > 0 && (
             <>
-              <p className="px-3 text-[12px] font-semibold tracking-[0.12em] text-side-muted uppercase">Recent chats</p>
-              <ul className="mt-2 mb-6">
+              <p className="shrink-0 px-3 text-[12px] font-semibold tracking-[0.12em] text-side-muted uppercase">Recent chats</p>
+              {/* Scrolls on its own past half the screen, and gives way so Recent letters stays in view. */}
+              <ul className="-mx-1 mt-2 mb-6 max-h-[50dvh] min-h-0 overflow-y-auto px-1 py-0.5 [scrollbar-color:var(--color-side-edge)_transparent] [scrollbar-width:thin]">
                 {chats.map((chat) => {
                   const current = pathname === "/" && chatId === chat.id;
                   return (
@@ -222,8 +227,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               </ul>
             </>
           )}
-          <p className="px-3 text-[12px] font-semibold tracking-[0.12em] text-side-muted uppercase">Recent letters</p>
-          <ul className="mt-2">
+          <p className="shrink-0 px-3 text-[12px] font-semibold tracking-[0.12em] text-side-muted uppercase">Recent letters</p>
+          <ul className="mt-2 shrink-0">
             {recent.map((doc) => (
               <li key={doc.id}>
                 <Link

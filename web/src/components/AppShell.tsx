@@ -9,7 +9,6 @@ import { Sidebar } from "./Sidebar";
 import { newChat } from "@/lib/conversation";
 
 const TITLES: Record<string, string> = {
-  "/chats": "Chats",
   "/calendar": "Calendar",
   "/vault": "Vault",
   "/profile": "Personal info",

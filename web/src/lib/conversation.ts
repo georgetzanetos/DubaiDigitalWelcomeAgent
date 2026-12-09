@@ -7,7 +7,7 @@ import { DOCUMENTS, SAMPLE_LETTER } from "./data";
 // to the calendar or vault (as in the Claude app). "New chat" starts again;
 // "Chat about this" on a document page starts one about that document.
 // Once the person has said something, the chat is kept in lib/chats so it can
-// be reopened from the menu or the Chats page.
+// be reopened from Recent chats in the sidebar.
 
 export type Attachment =
   | { kind: "image"; url: string; name: string }

@@ -54,6 +54,9 @@ function Conversation({ initialQuery }: { initialQuery?: string }) {
   }, [messages]);
 
   const pending = messages.some((m) => m.role === "assistant" && m.reply === null);
+  // Once the person has said something, the greeting and suggestions make way for the chat.
+  const started = messages.some((m) => m.role === "user");
+  const shown = started ? messages.filter((m) => m.role === "user" || m.reply?.kind !== "welcome") : messages;
 
   const ask = (text: string) =>
     respond({ text }, () => (about ? answerAbout(about, text) : answer(text, docs)));
@@ -122,7 +125,7 @@ function Conversation({ initialQuery }: { initialQuery?: string }) {
         <section aria-label="Conversation" className="min-h-0 w-full flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[760px] pt-6 lg:pt-10">
             <ol className="space-y-[34px] pt-6 pb-8" aria-live="polite">
-              {messages.map((msg) =>
+              {shown.map((msg) =>
                 msg.role === "user" ? (
                   <li key={msg.id} className="flex flex-col items-end gap-2">
                     {msg.attachment && <AttachmentView attachment={msg.attachment} />}
@@ -139,6 +142,7 @@ function Conversation({ initialQuery }: { initialQuery?: string }) {
                       docs={docs}
                       actions={actions}
                       busy={pending}
+                      started={started}
                       onAsk={ask}
                       sourceOpen={open?.msgId === msg.id}
                       onOpenSource={(docId) => setOpen({ msgId: msg.id, docId })}
@@ -242,6 +246,7 @@ function AssistantMessage({
   docs,
   actions,
   busy,
+  started,
   onAsk,
   sourceOpen,
   onOpenSource,
@@ -253,6 +258,8 @@ function AssistantMessage({
   actions: AttachActions;
   /** A reply is on its way, so suggestions wait. */
   busy: boolean;
+  /** The person has said something, so the opening suggestions go. */
+  started: boolean;
   onAsk: (text: string) => void;
   sourceOpen: boolean;
   onOpenSource: (docId: string) => void;
@@ -275,7 +282,7 @@ function AssistantMessage({
         ) : reply.kind === "welcome" ? (
           <Welcome />
         ) : reply.kind === "about" || reply.kind === "explain" || reply.kind === "steps" || reply.kind === "draft" ? (
-          <AboutDoc reply={reply} doc={getDoc(reply.docId, docs)} busy={busy} onAsk={onAsk} />
+          <AboutDoc reply={reply} doc={getDoc(reply.docId, docs)} busy={busy} started={started} onAsk={onAsk} />
         ) : reply.kind === "upload" ? (
           <>
             <p className="text-[17px] leading-relaxed">
@@ -405,11 +412,13 @@ function AboutDoc({
   reply,
   doc,
   busy,
+  started,
   onAsk,
 }: {
   reply: Extract<ChatReply, { kind: "about" | "explain" | "steps" | "draft" }>;
   doc: SavedDoc | undefined;
   busy: boolean;
+  started: boolean;
   onAsk: (text: string) => void;
 }) {
   if (!doc) return <p className="text-[17px] leading-relaxed">That document is no longer saved on this device.</p>;
@@ -454,19 +463,21 @@ function AboutDoc({
         </span>
         <ArrowRight size={16} strokeWidth={1.6} className="shrink-0" />
       </Link>
-      <div className="mt-5 flex flex-wrap gap-2.5">
-        {suggestions.map((text) => (
-          <button
-            key={text}
-            type="button"
-            disabled={busy}
-            onClick={() => onAsk(text)}
-            className="h-[40px] rounded-full border border-line bg-surface px-4 text-[14px] font-semibold text-ink hover:border-ink/40 disabled:opacity-50"
-          >
-            {text}
-          </button>
-        ))}
-      </div>
+      {!started && (
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          {suggestions.map((text) => (
+            <button
+              key={text}
+              type="button"
+              disabled={busy}
+              onClick={() => onAsk(text)}
+              className="h-[40px] rounded-full border border-line bg-surface px-4 text-[14px] font-semibold text-ink hover:border-ink/40 disabled:opacity-50"
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

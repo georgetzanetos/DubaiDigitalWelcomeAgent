@@ -12,19 +12,18 @@ npm run dev        # http://localhost:3000
 
 Chat is the home screen. Around it the app works like the Claude app, in the Dubai Welcome colours:
 
-- **Opening** (`src/components/Intro.tsx`, timing in `globals.css`): about two seconds, once per visit. The app icon appears on dark teal, then its arch opens and you go through it into the chat. A tap skips it; with reduced motion it only fades.
-- **Sidebar** (`src/components/Sidebar.tsx`): New chat, Chats, Calendar, Vault, then Recent chats and Recent letters. On wide screens it folds to an icon rail; on phones it is a drawer opened from the round menu button at the top left.
+- **Opening, not in use for now** (`src/components/Intro.tsx`, timing in `globals.css`): about two seconds, once per visit. The app icon appears on dark teal, then its arch opens and you go through it into the chat. A tap skips it; with reduced motion it only fades. The comment at the top of `Intro.tsx` says how to turn it back on.
+- **Sidebar** (`src/components/Sidebar.tsx`): New chat, Calendar, Vault, then Recent chats and Recent letters. On wide screens it folds to an icon rail; on phones it is a drawer opened from the round menu button at the top left.
 - **Account menu**: the resident's first initial at the bottom left of the sidebar opens Personal info, Settings, the light/dark switch and "About this test version".
 - **Message box** (`src/components/Composer.tsx`): a round + for Take a photo, Photos, Files or a sample letter; voice typing with the microphone; a round send button that becomes stop while a reply is on its way.
 - **The conversation** (`src/lib/conversation.ts`) stays put while you visit the calendar or vault; New chat starts again.
-- **Chat history** (`src/lib/chats.ts`): once the resident says something, the chat is kept on this device and listed under Recent chats and on the Chats page, where it can be reopened or searched. Each chat has a ⋯ button (`src/components/ChatActions.tsx`): on phones it opens a sheet from the bottom naming the chat, with Rename and Delete; on computers a small menu, and Rename edits the name in place. Delete happens at once, with "Chat deleted · Undo" at the bottom of the screen for 8 seconds (`src/lib/toast.ts`, `src/components/Toaster.tsx`). The open chat is marked in honey in the sidebar. A chat about a document keeps that document, so it carries on answering from it.
+- **Chat history** (`src/lib/chats.ts`): once the resident says something, the chat is kept on this device and listed under Recent chats in the sidebar (all of them, newest first), where it can be reopened. Each chat has a ⋯ button (`src/components/ChatActions.tsx`): on phones it opens a sheet from the bottom naming the chat, with Rename and Delete; on computers a small menu, and Rename edits the name in place. Delete happens at once, with "Chat deleted · Undo" at the bottom of the screen for 8 seconds (`src/lib/toast.ts`, `src/components/Toaster.tsx`). The open chat is marked in honey in the sidebar. A chat about a document keeps that document, so it carries on answering from it.
 - **Chat about a document**: the button on a document page starts a chat about that document only. It answers from its reading (what to do, by when, who sent it) and writes a draft reply the resident can change, copy and send themselves.
 
 | Route       | Screen                                                                                    |
 | ----------- | ----------------------------------------------------------------------------------------- |
 | `/`         | Chat: photo, upload, sample letter or a question. `?q=...` asks a question on arrival     |
 | `/calendar` | Month view in Dubai time; pick a day to see what's due. `?date=2027-05-12`                 |
-| `/chats`    | Past chats on this device: reopen, search, rename or delete                               |
 | `/vault`    | Saved letters and notes with search                                                       |
 | `/vault/<id>` | One document: what it is, whether it matters, by when, next steps, and Chat about this  |
 | `/vault/<id>/original` | The document as it was saved (a real upload's photo or PDF would show here)     |

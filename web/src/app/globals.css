@@ -1,0 +1,346 @@
+@import "tailwindcss";
+
+/* Dark mode follows the data-theme attribute set on <html>, not the OS. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* The desktop sidebar folded to an icon rail (set on <html> before first paint). */
+@custom-variant rail (&:where([data-sidebar="collapsed"] *));
+
+/*
+ * Dubai Welcome brand tokens (from the brand kit, pages 4 and 6).
+ * Light: Warm White canvas, Dark Teal type.
+ * Dark: Dark Teal canvas, Warm White type.
+ * The sidebar stays Dark Teal in both, and Honey Cream marks the current tab.
+ */
+:root {
+  --canvas: #fff8ee;
+  --ink: #0f2f2b;
+  --muted: #4d6059;
+  --surface: #fffcf7;
+  --line: #dfdbd0;
+  --bubble: #f9e9cf;
+  --panel: #f9e9cf;
+  --tile: #f5e7cf;
+  --today: #f9e9cf;
+  --dot: #113f3b;
+  --row-active: #f9e9cf;
+  /* Delete and other actions that can't be undone (burnt orange, darkened to read as text). */
+  --danger: #b4501a;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #0f2f2b;
+  --ink: #fff8ee;
+  --muted: #c3cec2;
+  --surface: #153b36;
+  --line: #36534d;
+  --bubble: #113f3b;
+  --panel: #113f3b;
+  --tile: #24534a;
+  --today: #113f3b;
+  --dot: #e7a158;
+  --row-active: #113f3b;
+  --danger: #f4a77a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Theme-aware */
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-bubble: var(--bubble);
+  --color-panel: var(--panel);
+  --color-tile: var(--tile);
+  --color-today: var(--today);
+  --color-dot: var(--dot);
+  --color-row-active: var(--row-active);
+  --color-danger: var(--danger);
+
+  /* Fixed brand palette */
+  --color-deep-teal: #113f3b;
+  --color-dark-teal: #0f2f2b;
+  --color-linen: #f7e2c2;
+  --color-sandstone: #eaca9e;
+  --color-honey: #fcdca5;
+  --color-amber: #e7a158;
+  --color-burnt: #dd6921;
+  --color-warm-white: #fff8ee;
+
+  /* Sidebar (always dark) */
+  --color-side-text: #f3e9da;
+  --color-side-muted: #c5d0c5;
+  --color-side-rule: #34544e;
+  --color-side-edge: #45655c;
+
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-arabic: var(--font-noto-arabic), var(--font-manrope), sans-serif;
+}
+
+/* Motion for menus, sheets and the undo bar. Turned off when the device asks for less motion. */
+@theme {
+  --animate-menu-in: menu-in 150ms cubic-bezier(0.2, 0, 0.2, 1);
+  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+/*
+ * The opening (src/components/Intro.tsx), not in use for now. The icon and its name come in; once the
+ * page is ready, data-go is set and the camera moves through the arch (1.3s): the
+ * doorway and the icon grow together from the middle of the doorway (the icon's
+ * centre is 64px across, 67.5px down), evenly on a log scale, easing in and out.
+ * The icon gives way to the drawn arch, and the app is left. Hidden once seen in a visit.
+ */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  /* Without JavaScript it still goes. */
+  animation: intro-out-late 300ms ease-out 4s forwards;
+}
+.intro[data-go] {
+  animation: intro-out 250ms ease-out 1100ms forwards;
+}
+.intro[data-skip] {
+  animation: intro-skip 200ms ease-out forwards;
+}
+[data-intro="done"] .intro {
+  display: none;
+}
+.intro-camera {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.intro-zoom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 128px;
+  height: 128px;
+  margin: -64px 0 0 -64px;
+  transform-origin: 64px 67.5px;
+}
+.intro[data-go] .intro-camera,
+.intro[data-go] .intro-zoom {
+  animation: intro-camera 1300ms linear forwards;
+}
+/* Covers the doorway while the icon comes in (same colour as the background). */
+.intro-plug {
+  position: absolute;
+  inset: 8px;
+  background: #0f2f2b;
+}
+.intro[data-go] .intro-plug {
+  animation: intro-gone 1ms linear 150ms forwards;
+}
+.intro-icon {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  opacity: 0;
+  animation: intro-icon-in 550ms cubic-bezier(0.2, 0.8, 0.2, 1) 50ms forwards;
+}
+.intro[data-go] .intro-icon {
+  animation:
+    intro-icon-in 550ms cubic-bezier(0.2, 0.8, 0.2, 1) 50ms forwards,
+    intro-gone 320ms ease-in-out 150ms forwards;
+}
+.intro-name {
+  position: absolute;
+  top: calc(50% + 88px);
+  right: 0;
+  left: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff8ee;
+  opacity: 0;
+  animation: intro-name-in 500ms ease-out 250ms forwards;
+}
+.intro[data-go] .intro-name {
+  animation:
+    intro-name-in 500ms ease-out 250ms forwards,
+    intro-name-out 300ms ease-in forwards;
+}
+@keyframes intro-camera {
+  0% {
+    transform: scale(1.000);
+  }
+  6.25% {
+    transform: scale(1.036);
+  }
+  12.5% {
+    transform: scale(1.151);
+  }
+  18.75% {
+    transform: scale(1.365);
+  }
+  25% {
+    transform: scale(1.716);
+  }
+  31.25% {
+    transform: scale(2.270);
+  }
+  37.5% {
+    transform: scale(3.122);
+  }
+  43.75% {
+    transform: scale(4.413);
+  }
+  50% {
+    transform: scale(6.325);
+  }
+  56.25% {
+    transform: scale(9.064);
+  }
+  62.5% {
+    transform: scale(12.811);
+  }
+  68.75% {
+    transform: scale(17.622);
+  }
+  75% {
+    transform: scale(23.305);
+  }
+  81.25% {
+    transform: scale(29.313);
+  }
+  87.5% {
+    transform: scale(34.760);
+  }
+  93.75% {
+    transform: scale(38.607);
+  }
+  100% {
+    transform: scale(40.000);
+  }
+}
+@keyframes intro-icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-name-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes intro-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-out-late {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-skip {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* Less motion: no move through the arch; the icon fades in and the whole thing fades out. */
+@media (prefers-reduced-motion: reduce) {
+  .intro[data-go] {
+    animation: intro-out 300ms ease-out 200ms forwards;
+  }
+  .intro[data-go] .intro-camera,
+  .intro[data-go] .intro-zoom,
+  .intro[data-go] .intro-plug {
+    animation: none;
+  }
+  .intro-icon,
+  .intro[data-go] .intro-icon {
+    animation: intro-name-in 300ms ease-out forwards;
+  }
+  .intro-name,
+  .intro[data-go] .intro-name {
+    animation: intro-name-in 300ms ease-out 100ms forwards;
+  }
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Arabic UI and quotes keep their own typeface and direction. */
+:lang(ar) {
+  font-family: var(--font-arabic);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+}
+
+@utility eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

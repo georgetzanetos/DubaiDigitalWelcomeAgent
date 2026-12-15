@@ -56,7 +56,7 @@ export function LetterView({ id }: { id: string }) {
     return (
       <div
         className={`v2-rline ${extra}`}
-        data-active={key && active === key ? "" : undefined}
+        data-active={activeLine === lineId ? "" : undefined}
         onPointerEnter={(e) => {
           if (key && e.pointerType === "mouse") setHovered(lineId);
         }}
@@ -72,7 +72,7 @@ export function LetterView({ id }: { id: string }) {
           <button
             type="button"
             className="v2-key"
-            data-active={active === key ? "" : undefined}
+            data-active={activeLine === lineId ? "" : undefined}
             aria-pressed={isPinned}
             aria-label={`Show where the letter says this, line ${key}`}
             onClick={() => setPinned(isPinned ? null : lineId)}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, CircleQuestionMark, X } from "lucide-react";
+import { Check, ChevronRight, CircleQuestionMark, X } from "lucide-react";
 import { AREAS, BRIEF, cashUpFront, ratingAtLeast, type Area, type SchoolOption } from "./data_AD";
 import { aed, thousands } from "./dates_AD";
 
@@ -44,6 +44,10 @@ function points(area: Area) {
     schoolFit(area.sam, BRIEF.feeCap.sam, "Sam"),
     area.garden ? { fit: "yes" as Fit } : { fit: "partly" as Fit, miss: "no private garden for Bo" },
   ];
+}
+
+function fitsAll(area: Area): boolean {
+  return points(area).every((p) => p.fit === "yes");
 }
 
 function summary(area: Area): string {
@@ -108,9 +112,15 @@ export function Compare() {
       <div className="v2-cmp mt-8" role="table" aria-label="Three areas against your brief">
         <div className="v2-cmp-head v2-cmp-label" role="columnheader" aria-hidden />
         {AREAS.map((area) => (
-          <div key={area.id} className="v2-cmp-head" role="columnheader">
+          <div key={area.id} className="v2-cmp-head" role="columnheader" data-fits={fitsAll(area) ? "" : undefined}>
             <h2 className="v2-h2">{area.name}</h2>
             <p className="mt-1 text-[14px] text-muted">{area.home}</p>
+            {fitsAll(area) && (
+              <p className="v2-cmp-fits">
+                <Check size={15} strokeWidth={2.6} aria-hidden />
+                Meets your whole brief
+              </p>
+            )}
           </div>
         ))}
 
@@ -181,7 +191,10 @@ export function Compare() {
               <>
                 <span className="v2-cmp-value v2-num">About {aed(cash.total)}</span>
                 <details className="v2-cash">
-                  <summary>How it adds up</summary>
+                  <summary>
+                    <ChevronRight size={14} strokeWidth={2.4} aria-hidden />
+                    <span>How it adds up</span>
+                  </summary>
                   <ul>
                     {cash.lines.map((line) => (
                       <li key={line.label}>
@@ -201,7 +214,11 @@ export function Compare() {
         />
         <Row
           label="In short"
-          cells={(area) => <span className="v2-cmp-sum">{summary(area)}</span>}
+          cells={(area) => (
+            <span className="v2-cmp-sum" data-fits={fitsAll(area) ? "" : undefined}>
+              {summary(area)}
+            </span>
+          )}
         />
       </div>
 

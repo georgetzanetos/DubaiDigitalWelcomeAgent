@@ -105,7 +105,7 @@ function VerdictView({ text, verdict }: { text: string; verdict: Verdict }) {
               <li key={sign.key}>
                 <button
                   type="button"
-                  className="v2-rline w-full text-start"
+                  className="v2-sign"
                   data-active={active === sign.key ? "" : undefined}
                   aria-pressed={active === sign.key}
                   onPointerEnter={(e) => e.pointerType === "mouse" && setActive(sign.key)}
@@ -114,11 +114,11 @@ function VerdictView({ text, verdict }: { text: string; verdict: Verdict }) {
                   onBlur={() => setActive(null)}
                   onClick={() => setActive(active === sign.key ? null : sign.key)}
                 >
-                  <span>
-                    <Parts parts={sign.text[lang]} />
-                  </span>
                   <span className="v2-key" data-active={active === sign.key ? "" : undefined} aria-hidden>
                     {sign.key}
+                  </span>
+                  <span>
+                    <Parts parts={sign.text[lang]} />
                   </span>
                 </button>
               </li>

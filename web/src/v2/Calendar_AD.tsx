@@ -166,7 +166,7 @@ export function CalendarView() {
                       {points.map((s) => (
                         <span key={s.id} className="v2-daypoint" data-done={isDone(s, done) ? "" : undefined}>
                           <Mark kind={s.kind} done={isDone(s, done)} size={10} />
-                          {s.who.length > 3 ? "All" : s.who.map((p) => p[0].toUpperCase()).join("")}
+                          {s.who.length > 3 ? "All" : s.who.map((p) => p[0].toUpperCase()).join(" ")}
                         </span>
                       ))}
                     </span>

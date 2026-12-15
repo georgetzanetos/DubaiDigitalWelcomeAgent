@@ -114,17 +114,9 @@ export function Planner({ from, weeks, id }: PlannerProps) {
   const startWeek = (s: Step) => Math.max(0, weekOf(s.date));
   const endWeek = (s: Step) => Math.min(weeks - 1, weekOf(s.end ?? s.date));
 
-  // Windows that overlap in the same lane sit side by side in its gutter.
-  const windows: { step: Step; lane: number; track: number }[] = [];
-  for (const s of visible.filter((x) => x.kind === "window" && x.end)) {
-    const lane = Math.min(...s.who.map((p) => LANE[p]));
-    const busy = windows.filter(
-      (o) => o.lane === lane && o.step.date <= (s.end ?? s.date) && (o.step.end ?? o.step.date) >= s.date,
-    );
-    let track = 0;
-    while (busy.some((o) => o.track === track)) track += 1;
-    windows.push({ step: s, lane, track });
-  }
+  // Each window is highlighted across its own lanes, for every week it covers.
+  const windows = visible.filter((x) => x.kind === "window" && x.end);
+  const afterArrival = unlocks("arrive").map((s) => s.short);
 
   return (
     <div className="v2-planner">
@@ -153,7 +145,9 @@ export function Planner({ from, weeks, id }: PlannerProps) {
         )}
 
         {weekStarts.map((week, w) => {
-          const band = visible.filter((s) => s.who.length > 1 && startWeek(s) === w);
+          const band = visible
+            .filter((s) => s.who.length > 1 && startWeek(s) === w)
+            .sort((a, b) => Number(b.id === "arrive") - Number(a.id === "arrive"));
           const seasons = SEASONS.filter((x) => x.date >= week && x.date <= addDays(week, 6));
           const detailHere = sel && startWeek(sel) === w;
           const arrivalWeek = week <= ARRIVAL && ARRIVAL <= addDays(week, 6);
@@ -195,8 +189,11 @@ export function Planner({ from, weeks, id }: PlannerProps) {
                           aria-expanded={sel?.id === s.id}
                           onClick={() => choose(sel?.id === s.id ? null : s.id)}
                         >
-                          {s.title}
-                          <span>{long(s.date)}</span>
+                          <span className="v2-arrival-title">{s.title}</span>
+                          <span className="v2-arrival-date">{long(s.date)}</span>
+                          {afterArrival.length > 0 && (
+                            <span className="v2-arrival-then">Then: {afterArrival.join(", ")}</span>
+                          )}
                         </button>
                       );
                     }
@@ -247,20 +244,20 @@ export function Planner({ from, weeks, id }: PlannerProps) {
           );
         })}
 
-        {/* Each window hangs from its step as a bar, as many weeks long as it lasts. */}
-        {windows.map(({ step: s, lane, track }) => {
+        {/* Each window is highlighted across its lanes, for as many weeks as it lasts. */}
+        {windows.map((s, i) => {
+          const lanes = s.who.map((p) => LANE[p]);
           const a = startWeek(s);
           const b = endWeek(s);
-          const top = s.who.length > 1 ? 2 + a * 3 : 3 + a * 3;
           const style: CSSProperties = {
-            gridColumn: lane + 2,
-            gridRow: `${top} / ${4 + b * 3}`,
-            marginLeft: `${4 + track * 6}px`,
+            gridColumn: `${Math.min(...lanes) + 2} / ${Math.max(...lanes) + 3}`,
+            gridRow: `${2 + a * 3} / ${4 + b * 3}`,
+            animationDelay: `${i * 70}ms`,
           };
           return (
             <div
               key={s.id}
-              className="v2-railbar"
+              className="v2-wash"
               style={style}
               data-started={s.date < from ? "" : undefined}
               data-continues={(s.end ?? s.date) > last ? "" : undefined}
@@ -287,14 +284,39 @@ export function Planner({ from, weeks, id }: PlannerProps) {
 
         {weekStarts.map((week, w) => {
           const items = visible.filter((s) => startWeek(s) === w && (person === "all" || s.who.includes(person)));
-          if (items.length === 0 && w !== todayWeek) return null;
+          const arrivalWeek = week <= ARRIVAL && ARRIVAL <= addDays(week, 6);
+          const notes = [
+            ...SEASONS.filter((x) => x.date >= week && x.date <= addDays(week, 6)).map((x) => ({
+              id: x.id,
+              title: x.title,
+              text: x.note,
+            })),
+            ...(arrivalWeek
+              ? FAMILY.flatMap((p) => {
+                  // With everyone shown, the note sits in the arrival band instead.
+                  const note = ARRIVAL_NOTES[p.id];
+                  if (!note || person !== p.id) return [];
+                  return [{ id: `stays-${p.id}`, title: p.name, text: `${note.charAt(0).toLowerCase()}${note.slice(1)}.` }];
+                })
+              : []),
+          ];
+          if (items.length === 0 && notes.length === 0 && w !== todayWeek) return null;
           return (
             <section key={week} aria-label={`Week of ${dayMonth(week)}`}>
               <h3 className="v2-agenda-week" data-today={w === todayWeek ? "" : undefined}>
                 {dayMonth(week)} to {dayMonth(addDays(week, 6))}
-                <span>{w === todayWeek ? "This week" : ""}</span>
+                {w === todayWeek && <span>This week</span>}
               </h3>
-              {items.length === 0 && <p className="py-3 text-[14px] text-muted">Nothing for {person === "all" ? "anyone" : names([person])} this week.</p>}
+              {notes.map((n) => (
+                <p key={n.id} className="v2-agenda-note">
+                  <b>{n.title}</b> {n.text}
+                </p>
+              ))}
+              {items.length === 0 && notes.length === 0 && (
+                <p className="py-3 text-[14px] text-muted">
+                  Nothing for {person === "all" ? "anyone" : names([person])} this week.
+                </p>
+              )}
               <ul>
                 {items.map((s) => {
                   const open = sel?.id === s.id;
@@ -302,6 +324,15 @@ export function Planner({ from, weeks, id }: PlannerProps) {
                     return (
                       <li key={s.id} className="v2-agenda-arrival">
                         {s.title} <span>{long(s.date)}</span>
+                        {person === "all" &&
+                          FAMILY.filter((p) => ARRIVAL_NOTES[p.id]).map((p) => {
+                            const note = ARRIVAL_NOTES[p.id] ?? "";
+                            return (
+                              <small key={p.id}>
+                                {p.name} {note.charAt(0).toLowerCase() + note.slice(1)}.
+                              </small>
+                            );
+                          })}
                       </li>
                     );
                   }
@@ -365,6 +396,7 @@ function Chip({
       id={domId}
       type="button"
       className="v2-chip"
+      data-kind={step.kind}
       data-span={span ? "" : undefined}
       data-done={done ? "" : undefined}
       data-related={related ? "" : undefined}
@@ -401,9 +433,19 @@ function SourceLine({ step }: { step: Step }) {
       </>
     );
   }
-  if (source.type === "rule") return <>A rule: {source.text}</>;
+  if (source.type === "rule") {
+    return (
+      <>
+        <span className="font-semibold">A rule to check.</span> {source.text}
+      </>
+    );
+  }
   if (source.type === "booking") return <>{source.text}</>;
-  return <>Our suggestion. {source.text}</>;
+  return (
+    <>
+      <span className="font-semibold">Our suggestion.</span> {source.text}
+    </>
+  );
 }
 
 function Detail({

@@ -34,6 +34,15 @@ function sentence(step: Step) {
   return { lead: `${who(step.who)}:`, rest: step.title.charAt(0).toLowerCase() + step.title.slice(1) };
 }
 
+const FROM: Record<Step["source"]["type"], string> = {
+  letter: "set by the letter",
+  rule: "a rule to check",
+  booking: "already booked",
+  suggestion: "our suggestion",
+};
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** The one thing to do next, as a sentence, with the date and where it comes from. */
 export function NextStep() {
   const done = useDone();
@@ -63,13 +72,41 @@ export function NextStep() {
           {rest}
         </h2>
 
-        <p className="v2-due">
-          <Mark kind={step.kind} size={16} />
-          <span className="v2-due-date">{step.end ? dayMonth(step.date) : short(step.date)}</span>
-          <span className="v2-due-kind" data-kind={step.kind}>
-            {KIND_LABEL[step.kind]}, {step.end ? `opens ${relative(TODAY, step.date)}` : relative(TODAY, step.date)}
-          </span>
-        </p>
+        {/* The date, what kind it is, and what to do about it, as one unit. */}
+        <div className="v2-due" data-kind={step.kind}>
+          <p className="v2-due-kind">
+            {KIND_LABEL[step.kind]}, {FROM[step.source.type]}
+          </p>
+          <p className="v2-due-date">
+            <Mark kind={step.kind} size={16} />
+            <span>
+              {step.end ? dayMonth(step.date) : short(step.date)}
+              {step.end && <span className="v2-due-to">to {dayMonth(step.end)}</span>}
+            </span>
+          </p>
+          <p className="v2-due-when">
+            {step.end ? `Opens ${relative(TODAY, step.date)}` : capital(relative(TODAY, step.date))}
+          </p>
+          <div className="v2-due-actions">
+            {letter && (
+              <Link href={`/v2/letters/${letter.id}`} className="v2-btn v2-btn-primary">
+                Open the letter
+                <ArrowRight size={16} strokeWidth={2.2} aria-hidden />
+              </Link>
+            )}
+            <button
+              type="button"
+              className={`v2-btn ${letter ? "v2-btn-quiet" : "v2-btn-primary"}`}
+              onClick={() => {
+                setDone(step.id, true);
+                setUndo(step);
+              }}
+            >
+              <Check size={16} strokeWidth={2.2} aria-hidden />
+              Mark as done
+            </button>
+          </div>
+        </div>
 
         <p className="v2-source">
           {step.source.type === "letter" ? (
@@ -98,26 +135,6 @@ export function NextStep() {
             </>
           )}
         </p>
-
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {letter && (
-            <Link href={`/v2/letters/${letter.id}`} className="v2-btn v2-btn-primary">
-              Open the letter
-              <ArrowRight size={16} strokeWidth={2.2} aria-hidden />
-            </Link>
-          )}
-          <button
-            type="button"
-            className={`v2-btn ${letter ? "v2-btn-quiet" : "v2-btn-primary"}`}
-            onClick={() => {
-              setDone(step.id, true);
-              setUndo(step);
-            }}
-          >
-            <Check size={16} strokeWidth={2.2} aria-hidden />
-            Mark as done
-          </button>
-        </div>
 
         {after && (
           <p className="text-[14px] text-muted">

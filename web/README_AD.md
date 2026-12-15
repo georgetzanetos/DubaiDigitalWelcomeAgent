@@ -102,6 +102,7 @@ The brand is kept: the name, the arch-over-skyline logo, the colour tokens in `g
 - Soft Amber on Warm White is about 2.1:1 and Burnt Orange about 3.3:1, too light for text. Both are used for marks and bars only; orange text uses the existing darker `--danger` value (#b4501a light, #f4a77a dark).
 - The accents are one warm family (honey, amber, orange), so date kinds are told apart by shape (point, bar, ring, square) rather than colour. That also works for colour-blind readers.
 - In dark mode the canvas and the rail are both Dark Teal; v2 darkens the rail (#071a18) and keeps a hairline between them so the two stay apart.
+- Soft Amber laid over Dark Teal turns olive, so in dark mode a window is edged in amber instead of shaded.
 
 ## Checked
 

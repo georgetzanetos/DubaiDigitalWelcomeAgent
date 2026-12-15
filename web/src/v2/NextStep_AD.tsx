@@ -36,9 +36,9 @@ function sentence(step: Step) {
 
 const FROM: Record<Step["source"]["type"], string> = {
   letter: "set by the letter",
-  rule: "a rule to check",
+  rule: "from a rule",
   booking: "already booked",
-  suggestion: "our suggestion",
+  suggestion: "you can move it",
 };
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -74,9 +74,6 @@ export function NextStep() {
 
         {/* The date, what kind it is, and what to do about it, as one unit. */}
         <div className="v2-due" data-kind={step.kind}>
-          <p className="v2-due-kind">
-            {KIND_LABEL[step.kind]}, {FROM[step.source.type]}
-          </p>
           <p className="v2-due-date">
             <Mark kind={step.kind} size={16} />
             <span>
@@ -84,8 +81,11 @@ export function NextStep() {
               {step.end && <span className="v2-due-to">to {dayMonth(step.end)}</span>}
             </span>
           </p>
-          <p className="v2-due-when">
-            {step.end ? `Opens ${relative(TODAY, step.date)}` : capital(relative(TODAY, step.date))}
+          <p className="v2-due-note">
+            {KIND_LABEL[step.kind]}, {FROM[step.source.type]}.{" "}
+            <span className="v2-due-when">
+              {step.end ? `Opens ${relative(TODAY, step.date)}` : capital(relative(TODAY, step.date))}.
+            </span>
           </p>
           <div className="v2-due-actions">
             {letter && (

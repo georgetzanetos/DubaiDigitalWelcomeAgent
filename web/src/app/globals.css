@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The /v2 and /v3 copies keep their components outside src/app; name them so their classes are always built. */
+@source "../v2";
+@source "../v3";
 
 /* Dark mode follows the data-theme attribute set on <html>, not the OS. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -59,6 +62,12 @@
   --color-row-active: var(--row-active);
   --color-danger: var(--danger);
 
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-arabic: var(--font-noto-arabic), var(--font-manrope), sans-serif;
+}
+
+/* Fixed colours, always written out as variables so other stylesheets (v3) can use them by name. */
+@theme static {
   /* Fixed brand palette */
   --color-deep-teal: #113f3b;
   --color-dark-teal: #0f2f2b;
@@ -74,9 +83,6 @@
   --color-side-muted: #c5d0c5;
   --color-side-rule: #34544e;
   --color-side-edge: #45655c;
-
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --font-arabic: var(--font-noto-arabic), var(--font-manrope), sans-serif;
 }
 
 /* Motion for menus, sheets and the undo bar. Turned off when the device asks for less motion. */

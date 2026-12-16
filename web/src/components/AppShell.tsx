@@ -23,8 +23,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const close = useCallback(() => setDrawer(false), []);
   const pathname = usePathname();
-  // The /v2 copy of the app (README_AD.md) brings its own frame.
-  if (pathname.startsWith("/v2")) return <>{children}</>;
+  // The /v2 copy of the app (README_AD.md) and v3 (README_v3.md) bring their own frames.
+  if (pathname.startsWith("/v2") || pathname.startsWith("/v3")) return <>{children}</>;
   const section = Object.keys(TITLES).find((path) => pathname === path || pathname.startsWith(`${path}/`));
   const title = section ? TITLES[section] : "Chat";
 

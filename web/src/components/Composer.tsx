@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { ArrowUp, Camera, FileText, Images, Mic, Paperclip, Plus, Square } from "lucide-react";
+import { ArrowUp, Camera, FileText, Images, MessageCircle, Mic, Paperclip, Plus, Square } from "lucide-react";
 import { useMenu } from "./useMenu";
 
 export interface AttachActions {
@@ -9,6 +9,8 @@ export interface AttachActions {
   photos: () => void;
   files: () => void;
   sample: () => void;
+  /** Demo only (v3): send the next message as if it came from WhatsApp. */
+  whatsapp?: () => void;
 }
 
 const round = "flex size-11 shrink-0 items-center justify-center rounded-full transition-colors";
@@ -122,6 +124,14 @@ function AttachMenu({ attach }: { attach: AttachActions }) {
           <Item icon={Paperclip} text="Files" hint="A PDF or an image" onClick={pick(attach.files)} />
           <div role="separator" className="my-1.5 border-t border-line" />
           <Item icon={FileText} text="Try a sample letter" hint="Made up, to see how it works" onClick={pick(attach.sample)} />
+          {attach.whatsapp && (
+            <Item
+              icon={MessageCircle}
+              text="Send as WhatsApp"
+              hint="Demo: as if it came from your phone"
+              onClick={pick(attach.whatsapp)}
+            />
+          )}
         </div>
       )}
     </div>

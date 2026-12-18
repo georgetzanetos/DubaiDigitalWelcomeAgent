@@ -2102,7 +2102,32 @@
     color: var(--v3-muted);
   }
   .v3-vdoc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 10px;
     border-top: 1px solid var(--v3-line);
+  }
+  /* Preview, or Original: opens what is stored for the paper. */
+  .v3-vdoc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    margin-top: 8px;
+    padding: 0 11px 0 9px;
+    border: 1px solid var(--v3-line);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out;
+  }
+  .v3-vdoc-btn:hover {
+    border-color: color-mix(in srgb, var(--v3-muted) 70%, transparent);
+    background: var(--v3-hover);
   }
   .v3-vdoc-row {
     display: grid;
@@ -2159,6 +2184,101 @@
   .v3-docs {
     overflow-y: auto;
     padding: 0 20px 20px;
+  }
+
+  /* A stored paper: what was read from it, and the copy itself. */
+  .v3-paperdialog {
+    width: min(600px, calc(100vw - 32px));
+  }
+  .v3-paperdialog-body {
+    display: grid;
+    gap: 16px;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+  }
+  .v3-paperdialog-body > .v3-switch {
+    margin: 0;
+    padding-bottom: 2px;
+  }
+  .v3-pdetails {
+    display: grid;
+    border-top: 1px solid var(--v3-line);
+  }
+  .v3-pdetails > div {
+    display: grid;
+    grid-template-columns: minmax(120px, 38%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--v3-line);
+    font-size: 14.5px;
+  }
+  .v3-pdetails dt {
+    color: var(--v3-muted);
+  }
+  .v3-pdetails dd {
+    font-weight: 600;
+  }
+  /* The drawn copy: a document on paper, marked as an example. */
+  .v3-copy {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 30px 32px;
+    margin: 4px 6px 10px;
+    border-width: 2px;
+    border-style: double;
+    transform: rotate(-0.6deg);
+  }
+  .v3-copy-title {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-dark-teal) 15%, transparent);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .v3-copy-fields {
+    display: grid;
+    gap: 9px;
+  }
+  .v3-copy-fields > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 36%) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .v3-copy-fields dt {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    padding-top: 2px;
+  }
+  .v3-copy-fields dd {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 14px;
+  }
+  .v3-copy-mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-burnt) 16%, transparent);
+    transform: translate(-50%, -50%) rotate(-18deg);
+    pointer-events: none;
+  }
+  @media (max-width: 639px) {
+    .v3-copy {
+      padding: 22px 18px 26px;
+    }
+    .v3-copy-fields > div,
+    .v3-pdetails > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
   }
 
   /* ----------------------------------------------------------- Settings */
@@ -2553,6 +2673,232 @@
   .v3-plan-filters .v3-switch {
     margin: 0;
   }
+  /* List or By person, at the top right of Move plan. */
+  .v3-viewswitch {
+    margin: 0;
+    padding: 2px;
+  }
+  /* ------------------------------------------------ Move plan, by member */
+
+  .v3-road-wrap {
+    max-width: 880px;
+  }
+  .v3-road-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    margin: 20px 0 22px;
+  }
+  .v3-road-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 22px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--v3-muted);
+  }
+  .v3-road {
+    --road-date: 128px;
+    --road-rail: 36px;
+  }
+  .v3-road-stop {
+    display: grid;
+    grid-template-columns: var(--road-date) var(--road-rail) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date rail body tick"
+      ". rail detail detail";
+    column-gap: 14px;
+    align-items: start;
+  }
+  .v3-road-date {
+    grid-area: date;
+    padding-top: 14px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--v3-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .v3-road-stop[data-late] .v3-road-date {
+    color: var(--v3-deadline-text);
+  }
+  .v3-road-rail {
+    grid-area: rail;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+  }
+  /* The road: dashed ahead of today, solid behind it. */
+  .v3-road-rail::before,
+  .v3-road-stop[data-type="today"] .v3-road-rail::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--v3-muted) 55%, transparent) 0 6px,
+      transparent 6px 11px
+    );
+  }
+  .v3-road-stop[data-behind] .v3-road-rail::before,
+  .v3-road-stop[data-type="today"] .v3-road-rail::after {
+    background: var(--v3-window);
+  }
+  .v3-road-stop[data-type="today"] .v3-road-rail::after {
+    bottom: auto;
+    height: 23px;
+  }
+  .v3-road-stop:first-child .v3-road-rail::before {
+    top: 24px;
+  }
+  .v3-road-stop:last-child .v3-road-rail::before {
+    bottom: auto;
+    height: 24px;
+  }
+  .v3-road-node {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-top: 11px;
+    border: 2px solid color-mix(in srgb, var(--v3-muted) 60%, transparent);
+    border-radius: 999px;
+    background: var(--v3-canvas);
+    color: var(--v3-ink);
+  }
+  .v3-road-stop[data-done] .v3-road-node {
+    border-color: var(--v3-ink);
+    background: var(--v3-ink);
+    color: var(--v3-canvas);
+  }
+  .v3-road-stop[data-late] .v3-road-node {
+    border-color: var(--v3-deadline);
+  }
+  .v3-road-stop[data-type="arrive"] .v3-road-node {
+    width: 38px;
+    height: 38px;
+    margin-top: 6px;
+    border-color: var(--color-amber);
+    background: var(--color-amber);
+    color: var(--color-dark-teal);
+  }
+  .v3-road-stop[data-type="today"] .v3-road-node {
+    width: 14px;
+    height: 14px;
+    margin-top: 17px;
+    border: 0;
+    background: var(--v3-window);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--v3-window) 28%, transparent);
+  }
+  .v3-road-open {
+    grid-area: body;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    padding: 13px 0 20px;
+    text-align: left;
+  }
+  .v3-road-title {
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .v3-road-open:hover .v3-road-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .v3-road-meta {
+    font-size: 13px;
+    color: var(--v3-muted);
+  }
+  .v3-road-stop[data-late] .v3-road-meta {
+    color: var(--v3-deadline-text);
+    font-weight: 650;
+  }
+  .v3-road-stop[data-done] .v3-road-title {
+    color: var(--v3-muted);
+  }
+  .v3-road-stop[data-type="arrive"] .v3-road-open {
+    padding-top: 12px;
+  }
+  .v3-road-stop[data-type="arrive"] .v3-road-title {
+    font-size: 19px;
+    font-weight: 750;
+  }
+  .v3-road-stop > .v3-tick,
+  .v3-road-stop > .v3-tick-space {
+    grid-area: tick;
+    margin-top: 9px;
+  }
+  .v3-road-detail {
+    grid-area: detail;
+    padding-bottom: 20px;
+  }
+  .v3-road-phase,
+  .v3-road-today {
+    grid-column: body-start / tick-end;
+    grid-row: 1;
+  }
+  .v3-road-phase {
+    padding: 18px 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--v3-muted);
+  }
+  .v3-road-today {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 13px 0 18px;
+    font-size: 14px;
+    color: var(--v3-muted);
+  }
+  .v3-road-today b {
+    font-size: 15.5px;
+    font-weight: 750;
+    color: var(--v3-ink);
+  }
+  .v3-road-stop[data-type="today"] .v3-road-date {
+    color: var(--v3-ink);
+  }
+  .v3-road-date-sm {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .v3-road {
+      --road-rail: 28px;
+    }
+    .v3-road-stop {
+      grid-template-columns: var(--road-rail) minmax(0, 1fr) auto;
+      grid-template-areas:
+        "rail body tick"
+        "rail detail detail";
+      column-gap: 10px;
+    }
+    .v3-road-date {
+      display: none;
+    }
+    .v3-road-date-sm {
+      display: inline;
+    }
+    .v3-road-title {
+      font-size: 15px;
+    }
+  }
+
   .v3-plan-group {
     padding-bottom: 8px;
     font-size: 13px;

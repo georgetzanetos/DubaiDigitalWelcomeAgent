@@ -921,6 +921,74 @@ export const PAPERS: Paper[] = [
   { id: "bo-permit", who: "bo", title: "Import permit", why: "To fly into the UAE", step: "bo-permit", check: true },
 ];
 
+/**
+ * What Dubai Welcome read from each stored copy, shown in the vault. Numbers show
+ * only their last four digits. All made up, like the family.
+ */
+export const STORED_DETAILS: Record<string, [label: string, value: string][]> = {
+  "nadia-passport": [
+    ["Name", "Nadia Adams"],
+    ["Nationality", "South African"],
+    ["Date of birth", "22 July 1986"],
+    ["Passport number", "Ends in 4821"],
+    ["Issued", "15 March 2021"],
+    ["Expires", "14 March 2031"],
+  ],
+  "nadia-marriage": [
+    ["Names", "Tom Adams and Nadia Adams"],
+    ["Married", "12 April 2014, Cape Town"],
+    ["Certificate number", "Ends in 0291"],
+  ],
+  "tom-passport": [
+    ["Name", "Tom Adams"],
+    ["Nationality", "South African"],
+    ["Date of birth", "9 February 1984"],
+    ["Passport number", "Ends in 7730"],
+    ["Issued", "3 August 2019"],
+    ["Expires", "2 August 2029"],
+  ],
+  "tom-degree": [
+    ["Name", "Tom Adams"],
+    ["Degree", "Bachelor of Commerce in Finance"],
+    ["Awarded", "December 2006"],
+  ],
+  "lea-passport": [
+    ["Name", "Lea Adams"],
+    ["Nationality", "South African"],
+    ["Date of birth", "3 May 2019"],
+    ["Passport number", "Ends in 1195"],
+    ["Issued", "21 November 2025"],
+    ["Expires", "20 November 2030"],
+  ],
+  "lea-birth": [
+    ["Name", "Lea Adams"],
+    ["Born", "3 May 2019, Cape Town"],
+    ["Parents", "Tom Adams and Nadia Adams"],
+    ["Registration number", "Ends in 5512"],
+  ],
+  "sam-passport": [
+    ["Name", "Sam Adams"],
+    ["Nationality", "South African"],
+    ["Date of birth", "27 September 2015"],
+    ["Passport number", "Ends in 6604"],
+    ["Issued", "10 January 2024"],
+    ["Expires", "9 January 2029"],
+  ],
+  "sam-birth": [
+    ["Name", "Sam Adams"],
+    ["Born", "27 September 2015, Cape Town"],
+    ["Parents", "Tom Adams and Nadia Adams"],
+    ["Registration number", "Ends in 3870"],
+  ],
+  "bo-vet": [
+    ["Patient", "Bo, a dog"],
+    ["Owner", "Nadia"],
+    ["Microchip", "Implanted 2 December 2026"],
+    ["Rabies vaccine", "2 December 2026, valid for one year"],
+    ["Clinic", "Bo's vet in Cape Town"],
+  ],
+};
+
 // Days that shape the plan but are nobody's step.
 export interface Season {
   id: string;

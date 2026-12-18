@@ -7,6 +7,7 @@ import { FAMILY, LETTER_BY_ID, PAPERS, isDone, type Paper, type PersonId, type S
 import { monthYear, short, type Day } from "./dates";
 import { Help } from "./Help";
 import { useDone, useSteps } from "./store";
+import { PaperButton } from "./PaperView";
 import { Initial } from "./ui";
 
 // The vault on the Family page: each person's own required papers. Letters and
@@ -49,7 +50,9 @@ export function paperStatus(paper: Paper, steps: readonly Step[], done: Readonly
 }
 
 function PaperRow({ paper, steps, done }: { paper: Paper; steps: readonly Step[]; done: ReadonlySet<string> }) {
-  const { state, text } = paperStatus(paper, steps, done);
+  const status = paperStatus(paper, steps, done);
+  const { state, text } = status;
+  const copy = storedOf(paper);
   const Icon = ICON[state];
   const href = paper.letter ? `/v3/letters/${paper.letter}` : paper.step ? `/v3/plan#${paper.step}` : null;
   const body = (
@@ -74,6 +77,7 @@ function PaperRow({ paper, steps, done }: { paper: Paper; steps: readonly Step[]
       ) : (
         <div className="v3-vdoc-row">{body}</div>
       )}
+      {copy && <PaperButton paper={paper} start="details" copy={copy} status={status} />}
     </li>
   );
 }
@@ -100,7 +104,7 @@ export function Vault() {
   const people = FAMILY.filter((p) => person === "all" || p.id === person);
 
   return (
-    <section aria-labelledby="vault-title" className="mt-14">
+    <section aria-labelledby="vault-title">
       <div className="v3-todayhead">
         <div className="flex items-center gap-3">
           <h2 id="vault-title" className="v3-h2">
@@ -157,6 +161,8 @@ export function Vault() {
 /** A button that lists every paper with a copy stored in the vault. */
 export function DocsButton() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const steps = useSteps();
+  const done = useDone();
   const stored = PAPERS.filter((p) => storedOf(p));
 
   return (
@@ -221,6 +227,7 @@ export function DocsButton() {
                         ) : (
                           <div className="v3-vdoc-row">{body}</div>
                         )}
+                        {copy && <PaperButton paper={paper} start="original" copy={copy} status={paperStatus(paper, steps, done)} />}
                       </li>
                     );
                   })}

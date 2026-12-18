@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { TODAY } from "./data";
+import { STEP_BY_ID, TODAY } from "./data";
 import { addDays, addMonths, daysBetween, firstOfMonth, monthYear, weekStart, type Day } from "./dates";
 import { Planner } from "./Planner";
 import { useSteps } from "./store";
@@ -52,7 +52,7 @@ export function CalendarView() {
 
   // Open on this week, unless a link asked for a step.
   useEffect(() => {
-    if (!window.location.hash) jump(weekStart(TODAY), false);
+    if (!STEP_BY_ID[window.location.hash.slice(1)]) jump(weekStart(TODAY), false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

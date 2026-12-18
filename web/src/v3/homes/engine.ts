@@ -174,6 +174,8 @@ export interface SchoolMatch {
   fee: string;
   check: boolean;
   ageNote: string;
+  /** The neighbourhood the school is in, as the data names it. */
+  where: string;
 }
 
 export interface MoneyLine {
@@ -208,6 +210,36 @@ export interface Option {
 export interface Plan {
   options: Option[];
   considered: number;
+}
+
+// For each child, the schools near an area that fit them, best rated first.
+function childSchools(n: Area, kids: Child[]): Option["schools"] {
+  const near = schoolsNear(n);
+  return kids.map((child) => {
+    const fits = near
+      .filter((s) => schoolFits(s, child))
+      .sort((a, b) => ratingRank(a.khda_rating) - ratingRank(b.khda_rating) || feeOf(a, 9e9) - feeOf(b, 9e9));
+    const age = Number(child.age);
+    const matches = fits.slice(0, 6).map((s) => ({
+      id: s.id,
+      name: s.name,
+      curriculum: s.curriculum,
+      rating: s.khda_rating,
+      ratingYear: s.rating_year,
+      fee: feeText(s.fees_aed),
+      check: s.confidence === "low",
+      ageNote:
+        Number.isFinite(age) && age >= 11 && PRIMARY_NAME.test(s.name) ? `Usually up to Year 6: check it takes a child of ${age}` : "",
+      where: s.area,
+    }));
+    return { child: child.name || `child aged ${child.age}`, matches, count: fits.length };
+  });
+}
+
+/** The schools near one area that fit each child, for the map. */
+export function schoolsFor(areaId: string, brief: Brief): Option["schools"] {
+  const n = AREAS.find((a) => a.id === areaId);
+  return n ? childSchools(n, brief.children) : [];
 }
 
 /** The best three areas for the brief, with schools, commute and money. */
@@ -257,25 +289,7 @@ export function plan(brief: Brief): Plan {
       }
     }
 
-    const near = schoolsNear(n);
-    const perChild = kids.map((child) => {
-      const fits = near
-        .filter((s) => schoolFits(s, child))
-        .sort((a, b) => ratingRank(a.khda_rating) - ratingRank(b.khda_rating) || feeOf(a, 9e9) - feeOf(b, 9e9));
-      const age = Number(child.age);
-      const matches = fits.slice(0, 6).map((s) => ({
-        id: s.id,
-        name: s.name,
-        curriculum: s.curriculum,
-        rating: s.khda_rating,
-        ratingYear: s.rating_year,
-        fee: feeText(s.fees_aed),
-        check: s.confidence === "low",
-        ageNote:
-          Number.isFinite(age) && age >= 11 && PRIMARY_NAME.test(s.name) ? `Usually up to Year 6: check it takes a child of ${age}` : "",
-      }));
-      return { child: child.name || `child aged ${child.age}`, matches, count: fits.length };
-    });
+    const perChild = childSchools(n, kids);
     for (const pc of perChild) {
       if (pc.count) score += 25 / Math.max(1, kids.length) + Math.min(5, pc.count);
       else {

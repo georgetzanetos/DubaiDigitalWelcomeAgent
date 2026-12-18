@@ -214,25 +214,55 @@
     --v3-initial-fg: var(--color-side-text);
     box-shadow: inset 0 0 0 1px var(--color-side-edge);
   }
-  .v3-newchat {
+  /* Chat in the menu: a + at its end starts a separate chat in the app, and those
+     chats sit indented under it. */
+  .v3-navchat-row {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 42px;
-    margin: 0 0 12px;
-    padding: 0 12px 0 8px;
-    border: 1px solid var(--color-side-edge);
-    border-radius: 12px;
-    font-size: 14.5px;
-    font-weight: 700;
-    color: var(--color-warm-white);
-    text-align: left;
-    transition: background-color 150ms ease-out;
   }
-  .v3-newchat:hover {
-    background: color-mix(in srgb, var(--color-side-text) 8%, transparent);
+  .v3-navchat-row > a {
+    flex: 1;
+    min-width: 0;
+    padding-right: 76px;
   }
-  .v3-newchat-plus {
+  /* The arrow that shows or hides the previous chats. */
+  .v3-navchat-more {
+    position: absolute;
+    top: 50%;
+    right: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: var(--rail-muted);
+    transform: translateY(-50%);
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  .v3-navchat-more:hover {
+    background: color-mix(in srgb, var(--color-side-text) 12%, transparent);
+    color: var(--rail-text);
+  }
+  .v3-navchat-more svg {
+    transition: transform 160ms ease-out;
+  }
+  .v3-navchat-more[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .v3-navchat-row[data-current] .v3-navchat-more {
+    color: var(--color-dark-teal);
+  }
+  .v3-navchat-row[data-current] .v3-navchat-more:hover {
+    background: color-mix(in srgb, var(--color-dark-teal) 12%, transparent);
+  }
+  .v3-navchat-new {
+    position: absolute;
+    top: 50%;
+    right: 7px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -241,18 +271,24 @@
     border-radius: 999px;
     background: var(--color-amber);
     color: var(--color-dark-teal);
+    transform: translateY(-50%);
+    transition:
+      transform 120ms ease-out,
+      background-color 150ms ease-out;
   }
-  .v3-rail-title {
-    padding: 18px 12px 6px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--rail-muted);
+  .v3-navchat-new:hover {
+    transform: translateY(-50%) scale(1.08);
   }
-  .v3-chats ul {
+  .v3-navchat-row[data-current] .v3-navchat-new {
+    background: var(--color-dark-teal);
+    color: var(--color-honey);
+  }
+  .v3-subchats {
     display: grid;
     gap: 1px;
+    margin: 2px 0 4px 21px;
+    padding-left: 8px;
+    border-left: 1px solid var(--color-side-rule);
   }
   .v3-chatrow {
     position: relative;
@@ -347,16 +383,21 @@
   .v3-chatmenu button:focus-visible {
     background: var(--v3-hover);
   }
+  /* "Example family", under the name in the account row: what you see is an example. */
   .v3-demo-tag {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 12px 8px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
     color: var(--rail-muted);
+  }
+  .v3-demo-tag .v3-help-btn {
+    width: 17px;
+    height: 17px;
+    border-width: 1.25px;
+    font-size: 10.5px;
   }
   .v3-rail-foot {
     flex: none;
@@ -897,6 +938,18 @@
     padding: 4px 6px 4px 19px;
     font-size: 13.5px;
     color: var(--v3-muted);
+  }
+  /* The last day of a window, in the week it ends, so the box says why it reaches that far. */
+  .v3-wash-end {
+    margin-top: auto;
+    padding: 4px 6px 0 7px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--v3-muted);
+  }
+  .v3-wash-end b {
+    color: var(--v3-ink);
+    font-weight: 650;
   }
   /* A window, highlighted across its lanes for every week it covers, the way
      a marker goes over a paper planner. It draws itself in once. */
@@ -1752,7 +1805,8 @@
     }
   }
   @container (min-width: 760px) {
-    .v3-cmp-area {
+    .v3-cmp-area,
+    .v3-cmp-narrow {
       display: none;
     }
   }
@@ -2025,6 +2079,88 @@
     }
   }
 
+  /* -------------------------------------------------------------- Vault */
+
+  .v3-vault {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 8px 40px;
+    margin-top: 8px;
+  }
+  .v3-vault-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .v3-vault-count {
+    margin-left: auto;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--v3-muted);
+  }
+  .v3-vdoc {
+    border-top: 1px solid var(--v3-line);
+  }
+  .v3-vdoc-row {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 16px;
+    align-items: start;
+    gap: 12px;
+    padding: 11px 8px;
+    margin-inline: -8px;
+    border-radius: 10px;
+  }
+  a.v3-vdoc-row {
+    transition: background-color 150ms ease-out;
+  }
+  a.v3-vdoc-row:hover {
+    background: var(--v3-hover);
+  }
+  .v3-vdoc-icon {
+    margin-top: 2px;
+    color: var(--v3-muted);
+  }
+  .v3-vdoc-icon[data-state="ready"] {
+    color: var(--v3-ink);
+  }
+  .v3-vdoc-why {
+    display: block;
+    margin-top: 1px;
+    font-size: 13.5px;
+    color: var(--v3-muted);
+  }
+  .v3-vdoc-state {
+    display: block;
+    margin-top: 3px;
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+  .v3-vdoc-state[data-state="todo"] {
+    color: var(--v3-deadline-text);
+  }
+  .v3-vdoc-state[data-state="missing"] {
+    color: var(--v3-muted);
+  }
+  .v3-count {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--v3-line);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .v3-docsdialog {
+    width: min(560px, calc(100vw - 32px));
+  }
+  .v3-docs {
+    overflow-y: auto;
+    padding: 0 20px 20px;
+  }
+
   /* ----------------------------------------------------------- Settings */
 
   .v3-radio {
@@ -2165,6 +2301,22 @@
     background: var(--color-warm-white);
     color: var(--color-dark-teal);
   }
+  /* In the account row the explanation spans the rail, so it is never cut off. */
+  .v3-rail .v3-account {
+    position: relative;
+  }
+  .v3-rail .v3-demo-tag .v3-help {
+    position: static;
+  }
+  .v3-rail .v3-demo-tag .v3-help-pop {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    white-space: normal;
+    text-transform: none;
+    letter-spacing: normal;
+  }
   @keyframes v3-pop {
     from {
       opacity: 0;
@@ -2194,7 +2346,7 @@
   /* ---------------------------------------------------------------- Chat */
 
   /* The chat fills the window: header, feed that scrolls, message box. */
-  .v3-main:has(> [data-v3-personal] > .v3-chat) {
+  .v3-main[data-full] {
     max-width: none;
     padding: 0;
   }
@@ -2228,6 +2380,40 @@
       padding: 14px 16px 8px;
     }
     .v3-chat-feed {
+      padding: 4px 16px 0;
+    }
+  }
+  /* A new chat: the greeting, the box and the ideas sit together in the middle. */
+  .v3-chat[data-empty] {
+    padding-bottom: 8vh;
+  }
+  .v3-chat[data-empty] .v3-chat-feed {
+    flex: none;
+    margin-top: auto;
+    overflow: visible;
+  }
+  .v3-start-title {
+    padding-bottom: 14px;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .v3-start-ideas {
+    margin-bottom: auto;
+    padding: 4px 32px 0;
+  }
+  .v3-start-ideas > div {
+    max-width: 760px;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  @media (max-width: 639px) {
+    .v3-start-title {
+      font-size: 22px;
+    }
+    .v3-start-ideas {
       padding: 4px 16px 0;
     }
   }
@@ -2333,7 +2519,7 @@
     background: var(--v3-canvas);
   }
   /* Under the month bar, the people's column heads stay in view too. */
-  .v3:has(.v3-calbar) .v3-lanehead {
+  .v3-main[data-page="calendar"] .v3-lanehead {
     top: calc(var(--v3-sticky) + 56px);
   }
   .v3-monthnav {
@@ -2509,9 +2695,151 @@
     font-size: 14px;
     color: var(--v3-muted);
   }
+  .v3-countdown {
+    align-items: center;
+  }
+  /* Top right of Today: the way into the chat. */
+  .v3-todaychat {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    margin: -6px 0 -6px auto;
+    padding: 0 15px 0 12px;
+    border-radius: 999px;
+    background: var(--color-amber);
+    color: var(--color-dark-teal);
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color 150ms ease-out;
+  }
+  .v3-todaychat:hover,
+  .v3-topchat:hover {
+    background: #eaad6c;
+  }
+  /* Below the rail's width the menu bar carries it instead, at its right end. */
+  .v3-topchat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border-radius: 999px;
+    background: var(--color-amber);
+    color: var(--color-dark-teal);
+    transition: background-color 150ms ease-out;
+  }
+  @media (max-width: 1023px) {
+    .v3-todaychat {
+      display: none;
+    }
+  }
   .v3-countdown b {
     color: var(--v3-ink);
     font-weight: 700;
+  }
+  .v3-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* On phones the progress takes its own line, without a dot left hanging. */
+  @media (max-width: 639px) {
+    .v3-progress-dot {
+      display: none;
+    }
+    .v3-progress {
+      flex-basis: 100%;
+    }
+  }
+  .v3-progress-bar {
+    position: relative;
+    width: 56px;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--v3-line);
+  }
+  .v3-progress-bar > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: var(--v3-window);
+  }
+
+  /* Below the next step: this week, what needs you, and what came from the chats. */
+  .v3-todaylists {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    margin-top: 24px;
+  }
+  @media (min-width: 1100px) {
+    .v3-todaylists {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 56px;
+    }
+    .v3-todaylists > :nth-child(2) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .v3-todaylists > :nth-child(3) {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: start;
+    }
+  }
+  .v3-todayhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--v3-line);
+  }
+  .v3-todayrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--v3-line);
+  }
+  .v3-todayrow-open {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 12px 8px;
+    margin-left: -8px;
+    border-radius: 10px;
+    transition: background-color 150ms ease-out;
+  }
+  .v3-todayrow-open:hover {
+    background: var(--v3-hover);
+  }
+  .v3-todayrow-open > .v3-mark {
+    margin-top: 6px;
+  }
+  .v3-todayrow-wide {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+  .v3-todayrow-meta {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    color: var(--v3-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .v3-todayrow-late {
+    color: var(--v3-deadline-text);
+    font-weight: 700;
+  }
+  .v3-todayempty {
+    padding: 14px 0;
+    color: var(--v3-muted);
   }
 
   /* ------------------------------------------------------------- Account */
@@ -2528,12 +2856,13 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    /* The same size as the + beside Chat. */
+    width: 26px;
+    height: 26px;
     border-radius: 999px;
     background: var(--color-honey);
     color: var(--color-dark-teal);
-    font-size: 15px;
+    font-size: 12.5px;
     font-weight: 800;
   }
   .v3-logout {
@@ -2639,6 +2968,153 @@
   }
   .v3-verdict[data-verdict="high"] {
     color: color-mix(in srgb, var(--color-amber) 70%, var(--v3-ink));
+  }
+
+  /* ------------------------------------------------------------- Map */
+
+  .v3-mapdialog {
+    width: min(1080px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--v3-line);
+    border-radius: 14px;
+    background: var(--v3-canvas);
+    color: var(--v3-ink);
+    overflow: hidden;
+  }
+  .v3-mapdialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .v3-mapdialog::backdrop {
+    background: color-mix(in srgb, var(--color-dark-teal) 70%, transparent);
+  }
+  @media (max-width: 639px) {
+    .v3-mapdialog {
+      width: 100vw;
+      max-height: 100dvh;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+  .v3-mapdialog-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px 12px 20px;
+    border-bottom: 1px solid var(--v3-line);
+  }
+  .v3-mapbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .v3-map {
+    height: min(56dvh, 520px);
+    background: var(--v3-surface);
+    font: inherit;
+  }
+  .v3-maplegend {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: 12px 12px 18px;
+  }
+  @media (min-width: 860px) {
+    .v3-mapbody {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      overflow: hidden;
+    }
+    .v3-map {
+      height: min(74dvh, 640px);
+    }
+    .v3-maplegend {
+      max-height: min(74dvh, 640px);
+      overflow-y: auto;
+      border-left: 1px solid var(--v3-line);
+    }
+  }
+  .v3-maplegend-title {
+    padding: 0 8px 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--v3-muted);
+  }
+  .v3-maplegend button {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .v3-maplegend button:hover {
+    background: var(--v3-hover);
+  }
+  .v3-maplegend .v3-pin {
+    width: 26px;
+    height: 26px;
+    border-width: 1.5px;
+    box-shadow: none;
+  }
+  .v3-pin-wrap {
+    background: none;
+    border: 0;
+  }
+  .v3-pin {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--color-warm-white);
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .v3-pin[data-kind="home"] {
+    background: var(--color-honey);
+    color: var(--color-dark-teal);
+  }
+  .v3-pin[data-kind="work"] {
+    background: var(--color-dark-teal);
+    color: var(--color-warm-white);
+  }
+  .v3-pin[data-kind="school"] {
+    background: var(--color-amber);
+    color: var(--color-dark-teal);
+  }
+  .v3-pin[data-kind="hospital"] {
+    background: var(--color-burnt);
+    color: var(--color-warm-white);
+  }
+  .v3-pin[data-kind="mall"] {
+    background: var(--color-sandstone);
+    color: var(--color-dark-teal);
+  }
+  .v3-pin[data-kind="airport"] {
+    background: var(--color-deep-teal);
+    color: var(--color-warm-white);
+  }
+  /* OpenStreetMap has no dark tiles, so dark mode turns the light ones round. */
+  html[data-theme="dark"] .v3-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6);
+  }
+  .v3-map .leaflet-popup-content {
+    margin: 10px 14px;
+    font-size: 13.5px;
+    line-height: 1.4;
   }
 
   /* Keep the scrollbar's room, so the page doesn't change width as it comes and goes. */

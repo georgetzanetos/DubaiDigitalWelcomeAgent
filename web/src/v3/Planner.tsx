@@ -116,6 +116,10 @@ export function Planner({ from, weeks, id }: PlannerProps) {
 
   // Each window is highlighted across its own lanes, for every week it covers.
   const windows = visible.filter((x) => x.kind === "window" && x.end);
+  // Windows that end in week w after starting earlier: that week says when, so the box
+  // reaching into it is explained.
+  const endingIn = (w: number) =>
+    windows.filter((s) => startWeek(s) < w && endWeek(s) === w && (s.end ?? s.date) <= last);
   const afterArrival = unlocks("arrive", steps).map((s) => s.short);
 
   return (
@@ -216,6 +220,7 @@ export function Planner({ from, weeks, id }: PlannerProps) {
 
               {FAMILY.map((p, lane) => {
                 const items = visible.filter((s) => s.who.length === 1 && s.who[0] === p.id && startWeek(s) === w);
+                const ends = endingIn(w).filter((s) => Math.min(...s.who.map((x) => LANE[x])) === lane);
                 return (
                   <div key={p.id} className="v3-cell" style={{ gridRow: row + 1, gridColumn: lane + 2 }}>
                     {items.map((s) => (
@@ -228,6 +233,11 @@ export function Planner({ from, weeks, id }: PlannerProps) {
                         related={related(s)}
                         onToggle={() => choose(sel?.id === s.id ? null : s.id)}
                       />
+                    ))}
+                    {ends.map((s) => (
+                      <p key={`end-${s.id}`} className="v3-wash-end">
+                        <b>{s.short}:</b> last day {short(s.end ?? s.date)}
+                      </p>
                     ))}
                   </div>
                 );
@@ -291,6 +301,9 @@ export function Planner({ from, weeks, id }: PlannerProps) {
               title: x.title,
               text: x.note,
             })),
+            ...endingIn(w)
+              .filter((s) => person === "all" || s.who.includes(person))
+              .map((s) => ({ id: `end-${s.id}`, title: `${s.short}:`, text: `last day ${short(s.end ?? s.date)}.` })),
             ...(arrivalWeek
               ? FAMILY.flatMap((p) => {
                   // With everyone shown, the note sits in the arrival band instead.

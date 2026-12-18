@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDays,
+  ChevronDown,
   House,
   ListChecks,
   Mail,
@@ -34,93 +35,127 @@ import { setLoggedOut, useV3State } from "./store";
 
 const NADIA = FAMILY.find((p) => p.id === "nadia")!;
 
+const CHAT = "/v3/chat";
+
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/v3", label: "Chat", icon: MessageCircle },
   { href: "/v3/today", label: "Today", icon: Sunrise },
+  { href: CHAT, label: "Chat", icon: MessageCircle },
   { href: "/v3/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/v3/plan", label: "Move plan", icon: ListChecks },
   { href: "/v3/letters", label: "Letters", icon: Mail },
   { href: "/v3/home-and-school", label: "Home and school", icon: House },
-  { href: "/v3/scam-check", label: "Scam check", icon: ShieldExclamationPoint },
   { href: "/v3/groups", label: "Groups and events", icon: Users },
-  { href: "/v3/family", label: "Family", icon: UsersRound },
+  { href: "/v3/scam-check", label: "Scam check", icon: ShieldExclamationPoint },
 ];
 
 function isCurrent(pathname: string, href: string) {
-  if (href === "/v3") return pathname === "/v3";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function RailContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   const router = useRouter();
   const chats = useChats();
+  const listId = useId();
+  const [showChats, setShowChats] = useState(false);
   const go = (id: string | "new") => {
     if (id === "new") newThread();
     else openThread(id);
     onNavigate?.();
-    if (pathname !== "/v3") router.push("/v3");
+    if (pathname !== CHAT) router.push(CHAT);
+    // A new chat is ready to type in. Focused here, in the tap itself, so a phone shows
+    // its keyboard; the chat page focuses the box too when it opens from another page.
+    else if (id === "new") document.getElementById("ask")?.focus();
   };
 
   return (
     <>
       <div className="v3-rail-scroll">
-      <Link href="/v3" className="v3-brand" onClick={() => go(MAIN)}>
+      <Link href="/v3/today" className="v3-brand" onClick={onNavigate}>
         <AppIcon size={30} />
         Dubai Welcome
       </Link>
 
-      <button type="button" className="v3-newchat" onClick={() => go("new")}>
-        <span className="v3-newchat-plus" aria-hidden>
-          <Plus size={16} strokeWidth={2.2} />
-        </span>
-        New chat
-      </button>
-
       <nav aria-label="Pages" className="v3-nav">
-        {NAV.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={isCurrent(pathname, href) && (href !== "/v3" || chats.open === MAIN) ? "page" : undefined}
-            onClick={() => {
-              if (href === "/v3") openThread(MAIN);
-              onNavigate?.();
-            }}
-          >
-            <Icon size={18} strokeWidth={1.8} aria-hidden />
-            {label}
-          </Link>
-        ))}
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const current = isCurrent(pathname, href) && (href !== CHAT || chats.open === MAIN);
+          const link = (
+            <Link
+              key={href}
+              href={href}
+              aria-current={current ? "page" : undefined}
+              onClick={() => {
+                if (href === CHAT) openThread(MAIN);
+                onNavigate?.();
+              }}
+            >
+              <Icon size={18} strokeWidth={1.8} aria-hidden />
+              {label}
+            </Link>
+          );
+          if (href !== CHAT) return link;
+          // Chat: the one chat with Dubai Welcome, shared with WhatsApp. The + starts a
+          // separate chat in the app; those sit indented under it.
+          const starting = pathname === CHAT && chats.open === "new";
+          // Folded, only the chat that is open shows, so you can see where you are.
+          const shown = showChats ? chats.threads : chats.threads.filter((t) => pathname === CHAT && chats.open === t.id);
+          return (
+            <div key={href} className="v3-navchat">
+              <div className="v3-navchat-row" data-current={current ? "" : undefined}>
+                {link}
+                {chats.threads.length > 0 && (
+                  <button
+                    type="button"
+                    className="v3-navchat-more"
+                    aria-expanded={showChats}
+                    aria-controls={`${listId}-chats`}
+                    aria-label={`${showChats ? "Hide" : "Show"} previous chats (${chats.threads.length})`}
+                    title={showChats ? "Hide previous chats" : "Previous chats"}
+                    onClick={() => setShowChats((v) => !v)}
+                  >
+                    <ChevronDown size={16} strokeWidth={2} aria-hidden />
+                  </button>
+                )}
+                <button type="button" className="v3-navchat-new" aria-label="New chat" title="New chat" onClick={() => go("new")}>
+                  <Plus size={16} strokeWidth={2.2} aria-hidden />
+                </button>
+              </div>
+              {(shown.length > 0 || starting) && (
+                <ul id={`${listId}-chats`} className="v3-subchats" aria-label="Previous chats">
+                  {starting && (
+                    <li className="v3-chatrow" data-current="">
+                      <span className="v3-chatrow-open" aria-current="page">
+                        New chat
+                      </span>
+                    </li>
+                  )}
+                  {shown.map((t) => (
+                    <ChatRow
+                      key={t.id}
+                      id={t.id}
+                      title={t.title}
+                      current={pathname === CHAT && chats.open === t.id}
+                      onOpen={() => go(t.id)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
       </nav>
-
-      {chats.threads.length > 0 && (
-        <nav aria-label="Chats" className="v3-chats">
-          <p className="v3-rail-title">Chats</p>
-          <ul>
-            {chats.threads.map((t) => (
-              <ChatRow
-                key={t.id}
-                id={t.id}
-                title={t.title}
-                current={pathname === "/v3" && chats.open === t.id}
-                onOpen={() => go(t.id)}
-              />
-            ))}
-          </ul>
-        </nav>
-      )}
 
       </div>
 
       <div className="v3-rail-foot">
-        <p className="v3-demo-tag">
-          Demo
-          <Help label="About the demo" align="start">
-            A made-up family, Nadia, Tom, Lea, Sam and Bo the dog, moving from Cape Town. Nothing here is real, and
-            nothing you type leaves this browser.
-          </Help>
-        </p>
-        <nav aria-label="Settings" className="v3-nav">
+        <nav aria-label="Family and settings" className="v3-nav">
+          <Link
+            href="/v3/family"
+            aria-current={isCurrent(pathname, "/v3/family") ? "page" : undefined}
+            onClick={onNavigate}
+          >
+            <UsersRound size={18} strokeWidth={1.8} aria-hidden />
+            Family
+          </Link>
           <Link
             href="/v3/settings"
             aria-current={isCurrent(pathname, "/v3/settings") ? "page" : undefined}
@@ -134,7 +169,16 @@ function RailContent({ pathname, onNavigate }: { pathname: string; onNavigate?: 
           <span className="v3-avatar" aria-hidden>
             {NADIA.name.charAt(0)}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-warm-white">{NADIA.name}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-semibold text-warm-white">{NADIA.name}</span>
+            <span className="v3-demo-tag">
+              Example family
+              <Help label="About the example" align="start">
+                This is an example: a made-up family, Nadia, Tom, Lea, Sam and Bo the dog, moving from Cape Town. Nothing
+                here is real, and nothing you type leaves this browser.
+              </Help>
+            </span>
+          </span>
           <button
             type="button"
             className="v3-logout"
@@ -236,7 +280,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   const close = () => sheet.current?.close();
-  const { loggedOut } = useV3State();
+  const { loggedOut, forgotten } = useV3State();
+  // Which page is showing, for the few styles that differ by page. Set here
+  // rather than found with CSS :has(), which a browser may not recheck when
+  // the page changes inside the app.
+  const page = pathname.split("/")[2] ?? "chat";
 
   if (loggedOut) return <LoggedOut />;
 
@@ -257,10 +305,16 @@ export function Shell({ children }: { children: ReactNode }) {
         <button type="button" className="v3-iconbtn" aria-label="Open the menu" onClick={() => sheet.current?.showModal()}>
           <Menu size={22} strokeWidth={1.8} aria-hidden />
         </button>
-        <Link href="/v3" className="flex items-center gap-2.5 text-[15.5px] font-extrabold text-warm-white" onClick={() => openThread(MAIN)}>
+        <Link href="/v3/today" className="flex items-center gap-2.5 text-[15.5px] font-extrabold text-warm-white">
           <AppIcon size={26} className="rounded-md" />
           Dubai Welcome
         </Link>
+        {/* Today's way into the chat; on a wide screen it sits at the top of the page itself. */}
+        {pathname === "/v3/today" && (
+          <Link href={CHAT} className="v3-topchat" aria-label="Open the chat" onClick={() => openThread(MAIN)}>
+            <MessageCircle size={20} strokeWidth={1.9} aria-hidden />
+          </Link>
+        )}
       </header>
 
       <dialog
@@ -280,7 +334,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </dialog>
 
       <div className="min-w-0">
-        <main id="main" className="v3-main">
+        <main id="main" className="v3-main" data-page={page} data-full={page === "chat" && !forgotten ? "" : undefined}>
           {children}
         </main>
       </div>

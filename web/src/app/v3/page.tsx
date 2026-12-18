@@ -1,13 +1,6 @@
-import type { Metadata } from "next";
-import { ChatView } from "@/v3/ChatView";
-import { Personal } from "@/v3/Personal";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Chat" };
-
-export default function ChatPage() {
-  return (
-    <Personal>
-      <ChatView />
-    </Personal>
-  );
+/** The app opens on Today; the chat is at /v3/chat. */
+export default function V3Home() {
+  redirect("/v3/today");
 }

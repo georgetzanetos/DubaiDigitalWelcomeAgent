@@ -1,17 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { FAMILY, KIND_LABEL, TODAY, byDate, isDone } from "./data";
+import { ChevronRight } from "lucide-react";
+import { FAMILY, KIND_LABEL, TODAY, byDate, isDone, type PersonId } from "./data";
 import { relative, short } from "./dates";
-import { useDone, useLetters, useSteps } from "./store";
+import { useDone, useSteps } from "./store";
+import { usePapersReady } from "./Vault";
 import { Initial, Mark } from "./ui";
 
-/** One lane per person: who they are, what is next for them, their letters. */
+/** How many of a person's papers are ready, linking to them in the vault below. */
+function Papers({ id }: { id: PersonId }) {
+  const { ready, total } = usePapersReady(id);
+  return (
+    <a href={`#vault-${id}`} className="v3-link mt-6 inline-flex items-center gap-1 text-[14px] font-semibold">
+      Papers: {ready} of {total} ready
+      <ChevronRight size={14} aria-hidden />
+    </a>
+  );
+}
+
+/** One lane per person: who they are, what is next for them, and their papers. */
 export function Family() {
   const done = useDone();
   const steps = useSteps();
-  const allLetters = useLetters();
   return (
     <div className="v3-family">
       <div className="v3-lanes">
@@ -20,7 +31,6 @@ export function Family() {
           const open = mine.filter((s) => !isDone(s, done) && (s.end ?? s.date) >= TODAY);
           const next = open.slice(0, 3);
           const finished = mine.filter((s) => isDone(s, done)).length;
-          const letters = allLetters.filter((l) => l.for.includes(person.id));
           return (
             <section key={person.id} id={person.id} className="v3-lane scroll-mt-24" aria-labelledby={`${person.id}-name`}>
               <div className="flex items-center gap-3">
@@ -58,21 +68,7 @@ export function Family() {
                 {open.length} open, {finished} done
               </p>
 
-              <h3 className="mt-6 text-[13px] font-bold text-muted">Letters</h3>
-              {letters.length === 0 ? (
-                <p className="mt-2 text-[14px] text-muted">None yet.</p>
-              ) : (
-                <ul className="mt-2 grid gap-1.5">
-                  {letters.map((l) => (
-                    <li key={l.id}>
-                      <Link href={`/v3/letters/${l.id}`} className="v3-link inline-flex items-center gap-1 text-[14px] font-semibold">
-                        {l.title}
-                        <ArrowUpRight size={13} aria-hidden />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <Papers id={person.id} />
             </section>
           );
         })}

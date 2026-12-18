@@ -864,6 +864,63 @@ export function isDone(step: Step, done: ReadonlySet<string>): boolean {
   return Boolean(step.done) || done.has(step.id);
 }
 
+// ---------------------------------------------------------------------------
+// The vault: each person's own required papers (passports, certificates, visas),
+// kept on the Family page. Letters and notices go to Letters instead. Each paper is
+// tied to the step that gets it, and says when a copy was stored. Which papers apply
+// comes from the repository's reference notes: check the current list before applying.
+
+export interface Paper {
+  id: string;
+  who: PersonId;
+  title: string;
+  /** What it is needed for, in a few words. */
+  why: string;
+  /** The step that gets it, or the next thing done to it (such as attesting). */
+  step?: string;
+  /** When a copy was stored, and where it was sent from. */
+  stored?: { day: Day; channel: "whatsapp" | "app" };
+  /** A copy kept as a letter, such as Bo's vet record. */
+  letter?: string;
+  expires?: Day;
+  check?: boolean;
+}
+
+const SENT = { day: "2026-12-10", channel: "whatsapp" } as const;
+const INSURANCE = "Every resident needs one. Tom's employer covers the family";
+
+export const PAPERS: Paper[] = [
+  { id: "nadia-passport", who: "nadia", title: "Passport", why: "For every visa and Emirates ID", stored: SENT, expires: "2031-03-14" },
+  { id: "nadia-marriage", who: "nadia", title: "Marriage certificate", why: "Tom sponsors Nadia with it, once attested", step: "attest", stored: SENT },
+  { id: "nadia-visa", who: "nadia", title: "Residence visa and Emirates ID", why: "To live in Dubai", step: "family-visas" },
+  { id: "nadia-insurance", who: "nadia", title: "Health insurance card", why: INSURANCE, step: "tom-starts", check: true },
+
+  { id: "tom-passport", who: "tom", title: "Passport", why: "For every visa and Emirates ID", stored: SENT, expires: "2029-08-02" },
+  { id: "tom-degree", who: "tom", title: "Degree certificate", why: "For his work permit, once attested", step: "attest", stored: SENT },
+  { id: "tom-entry", who: "tom", title: "Entry permit", why: "To enter Dubai to work", step: "entry-permit" },
+  { id: "tom-medical", who: "tom", title: "Medical test result", why: "For his residence visa", step: "tom-medical" },
+  { id: "tom-visa", who: "tom", title: "Residence visa and Emirates ID", why: "To live and work here, and sponsor the family", step: "tom-visa" },
+  { id: "tom-insurance", who: "tom", title: "Health insurance card", why: "Every resident needs one", step: "tom-starts" },
+  { id: "tom-tenancy", who: "tom", title: "Tenancy contract, registered with Ejari", why: "To sponsor the family", step: "ejari", check: true },
+
+  { id: "lea-passport", who: "lea", title: "Passport", why: "For her visa and Emirates ID", stored: SENT, expires: "2030-11-20" },
+  { id: "lea-birth", who: "lea", title: "Birth certificate", why: "Tom sponsors Lea with it, once attested", step: "attest", stored: SENT },
+  { id: "lea-tc", who: "lea", title: "Transfer certificate", why: "Her new school asks for it", step: "tc-request" },
+  { id: "lea-vaccines", who: "lea", title: "Vaccination record", why: "Schools ask for it", check: true },
+  { id: "lea-visa", who: "lea", title: "Residence visa and Emirates ID", why: "To live in Dubai", step: "family-visas" },
+  { id: "lea-insurance", who: "lea", title: "Health insurance card", why: INSURANCE, step: "tom-starts", check: true },
+
+  { id: "sam-passport", who: "sam", title: "Passport", why: "For his visa and Emirates ID", stored: SENT, expires: "2029-01-09" },
+  { id: "sam-birth", who: "sam", title: "Birth certificate", why: "Tom sponsors Sam with it, once attested", step: "attest", stored: SENT },
+  { id: "sam-tc", who: "sam", title: "Transfer certificate, attested", why: "His school needs it by his first day", step: "tc-due" },
+  { id: "sam-visa", who: "sam", title: "Residence visa and Emirates ID", why: "To live in Dubai", step: "family-visas" },
+  { id: "sam-insurance", who: "sam", title: "Health insurance card", why: INSURANCE, step: "tom-starts", check: true },
+
+  { id: "bo-vet", who: "bo", title: "Microchip and rabies vaccine record", why: "Every pet permit starts here", step: "bo-vaccine", letter: "bo-vet-record" },
+  { id: "bo-titre", who: "bo", title: "Rabies blood test result", why: "For his import permit", step: "bo-titre", check: true },
+  { id: "bo-permit", who: "bo", title: "Import permit", why: "To fly into the UAE", step: "bo-permit", check: true },
+];
+
 // Days that shape the plan but are nobody's step.
 export interface Season {
   id: string;

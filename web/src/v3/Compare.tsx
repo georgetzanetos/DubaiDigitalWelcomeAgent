@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ChevronRight, MessageCircle, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { Help } from "./Help";
+import { MapButton } from "./AreaMap";
 import {
   AREAS,
   CURRICULA,
@@ -164,6 +165,22 @@ export function Compare() {
             <div key={o.id} className="v3-cmp-head" role="columnheader">
               <h3 className="v3-h2">{o.name}</h3>
               {i === 0 && <p className="v3-cmp-fits">Best fit</p>}
+              <div className="mt-2">
+                <MapButton areaId={o.id} brief={brief} />
+              </div>
+            </div>
+          ))}
+
+          {/* Phones hide the area heads, and their Map buttons, so they get a row of their own. */}
+          <div className="v3-cmp-cell v3-cmp-label v3-cmp-narrow" role="rowheader">
+            On a map
+          </div>
+          {options.map((o) => (
+            <div key={o.id} className="v3-cmp-cell v3-cmp-narrow" role="cell">
+              <div className="flex items-center justify-between gap-3">
+                <span className="v3-cmp-value">{o.name}</span>
+                <MapButton areaId={o.id} brief={brief} />
+              </div>
             </div>
           ))}
 
@@ -472,7 +489,7 @@ function RentSection({ brief }: { brief: Brief }) {
       {rentChecks.length > 0 && (
         <ul className="mt-6 grid gap-3" aria-live="polite">
           {rentChecks.map((r) => (
-            <SavedRent key={r.id} check={r} />
+            <SavedRent key={r.id} check={r} brief={brief} />
           ))}
         </ul>
       )}
@@ -480,7 +497,8 @@ function RentSection({ brief }: { brief: Brief }) {
   );
 }
 
-function SavedRent({ check }: { check: RentCheck }) {
+function SavedRent({ check, brief }: { check: RentCheck; brief: Brief }) {
+  const areaId = AREAS.find((a) => a.name === check.area)?.id;
   return (
     <li className="relative max-w-[640px]">
       <RentVerdict result={check} />
@@ -494,6 +512,11 @@ function SavedRent({ check }: { check: RentCheck }) {
           </>
         )}
       </p>
+      {areaId && (
+        <div className="mt-2">
+          <MapButton areaId={areaId} brief={brief} label="Map of the area" />
+        </div>
+      )}
       <button
         type="button"
         className="v3-iconbtn v3-iconbtn-ink absolute top-1 right-1"

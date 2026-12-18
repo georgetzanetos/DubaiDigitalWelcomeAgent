@@ -79,6 +79,11 @@ export function ChatView() {
     endRef.current?.scrollIntoView({ block: "end", behavior: first ? "auto" : "smooth" });
   }, [messages, thread]);
 
+  // A chat started in the app opens ready to type in.
+  useEffect(() => {
+    if (!isMain) document.getElementById("ask")?.focus();
+  }, [thread, isMain]);
+
   const channel = (): Channel => {
     const c: Channel = viaWhatsApp ? "whatsapp" : "app";
     setViaWhatsApp(false);
@@ -174,20 +179,25 @@ export function ChatView() {
   };
 
   return (
-    <div className="v3-chat">
+    <div className="v3-chat" data-empty={empty ? "" : undefined}>
       <header className="v3-chat-head">
         <h1 className="truncate text-[20px] font-semibold">{title}</h1>
-        {isMain && (
+        {isMain ? (
           <Help label="About this chat">
             One chat with Dubai Welcome, here and on WhatsApp. What you send in either place is saved, and dates go into
             your plan.
+          </Help>
+        ) : (
+          <Help label="About this chat">
+            A separate chat in the app, kept under Chat in the menu. It doesn&rsquo;t show on WhatsApp. What it saves still
+            goes into your plan.
           </Help>
         )}
       </header>
 
       <div className="v3-chat-feed" aria-live="polite">
         {empty ? (
-          <Start onAsk={ask} ctx={ctx} />
+          <p className="v3-start-title">Hi {NADIA.name}, what do you want to ask?</p>
         ) : (
           <ol className="grid gap-[26px] pb-6">
             {isMain && <Record />}
@@ -231,6 +241,13 @@ export function ChatView() {
           }
         />
       </div>
+
+      {/* A new chat: the box sits in the middle, with ideas under it. */}
+      {empty && (
+        <div className="v3-start-ideas">
+          <Suggestions onAsk={ask} />
+        </div>
+      )}
 
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
       <input ref={photosRef} type="file" accept="image/*" hidden onChange={onFile} />
@@ -308,17 +325,6 @@ function AttachmentView({ attachment }: { attachment: Attachment }) {
 }
 
 /* --------------------------------------------------------- Start screen */
-
-function Start({ onAsk, ctx }: { onAsk: (text: string) => void; ctx: Context }) {
-  const next = upcoming(ctx, 1)[0];
-  return (
-    <div className="grid max-w-[640px] gap-6 pt-6 lg:pt-12">
-      <p className="text-[26px] leading-snug font-semibold">Hi {NADIA.name}.</p>
-      {next && <ComingUp step={next} />}
-      <Suggestions onAsk={onAsk} />
-    </div>
-  );
-}
 
 /** The next step, as the "Coming up" card on the original chat's start screen. */
 export function ComingUp({ step }: { step: Step }) {

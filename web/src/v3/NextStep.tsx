@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, MessageCircle } from "lucide-react";
+import { MAIN, openThread } from "./chats";
 import {
   ARRIVAL,
   FAMILY,
   KIND_LABEL,
   LETTER_BY_ID,
   TODAY,
-  byDate,
   isDone,
   names,
   nextStep,
@@ -43,9 +43,12 @@ const FROM: Record<Step["source"]["type"], string> = {
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Today's date, and how long until the family lands. */
+/** Today's date, how long until the family lands, and how much of the plan is done. */
 function Countdown() {
+  const steps = useSteps();
+  const done = useDone();
   const days = daysBetween(TODAY, ARRIVAL);
+  const finished = steps.filter((s) => isDone(s, done)).length;
   return (
     <p className="v3-countdown">
       <span>{full(TODAY)}</span>
@@ -55,6 +58,19 @@ function Countdown() {
           <b>Lands in {days} days</b>
         </>
       )}
+      <span className="v3-progress-dot" aria-hidden>
+        ·
+      </span>
+      <span className="v3-progress">
+        <span className="v3-progress-bar" aria-hidden>
+          <span style={{ width: `${(finished / Math.max(1, steps.length)) * 100}%` }} />
+        </span>
+        {finished} of {steps.length} steps done
+      </span>
+      <Link href="/v3/chat" className="v3-todaychat" onClick={() => openThread(MAIN)}>
+        <MessageCircle size={17} strokeWidth={1.9} aria-hidden />
+        <span>Chat</span>
+      </Link>
     </p>
   );
 }
@@ -79,9 +95,6 @@ export function NextStep() {
 
   const { lead, rest } = sentence(step);
   const letter = step.source.type === "letter" ? LETTER_BY_ID[step.source.letter] : undefined;
-  const after = steps.filter((s) => s.id !== step.id && !isDone(s, done) && s.date >= step.date && s.kind !== "fixed").sort(
-    byDate,
-  )[0];
 
   return (
     <>
@@ -156,17 +169,6 @@ export function NextStep() {
             </>
           )}
         </p>
-
-        {after && (
-          <p className="text-[14px] text-muted">
-            After that:{" "}
-            <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-              <Mark kind={after.kind} />
-              {after.short}
-            </span>
-            , <span>{short(after.date)}</span>
-          </p>
-        )}
       </section>
 
       <p role="status" className="min-h-6 pt-3 text-[14px] text-muted">
